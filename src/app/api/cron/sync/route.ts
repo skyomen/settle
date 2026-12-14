@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { syncAllItems, syncItem } from '@/lib/pluggy/sync';
 import { cronAuthDecision } from '@/lib/cron-auth';
+import { getFinanceProvider } from '@/lib/data';
+import { prewarmBootstrapSnapshots } from '@/lib/data/snapshot';
 import {
   friendlyErrorMessage,
   isTransientDbError,
@@ -83,6 +85,13 @@ export async function GET(req: NextRequest) {
         }
       }
     }
+    // §8.19: snapshot nasce recalculado — abrir à noite não paga o
+    // cálculo. Mês corrente + vizinhos já cacheados, em sequência;
+    // falha aqui não derruba o sync (a leitura recalcula no fallback).
+    await prewarmBootstrapSnapshots(
+      (month) => getFinanceProvider().getBootstrap(month),
+      { neighbors: true },
+    );
     const failed = results.filter((r) => 'error' in r).length;
     return NextResponse.json({
       ok: failed === 0,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getFinanceProvider, getFinanceProviderKind } from '@/lib/data';
+import { getBootstrapWithSnapshot, getFinanceProviderKind } from '@/lib/data';
 import { currentMonthKey } from '@/lib/month';
 import { friendlyErrorMessage, logApiError } from '@/lib/friendly-error';
 import { timingHeaders, timingStart } from '@/lib/server-timing';
@@ -40,12 +40,23 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Mês inválido.' }, { status: 400 });
   }
   try {
-    const data = await getFinanceProvider().getBootstrap(month);
+    // §8.19: snapshot versionado no servidor quando válido (2 consultas:
+    // sessão + snapshot); senão recalcula pelo caminho de sempre, grava
+    // e serve. Pré-migração das tabelas = cálculo direto, sem erro.
+    const { data, source } = await getBootstrapWithSnapshot(month);
     // Contas em USD nunca aparecem (decisão do usuário, item 4).
     const accounts = data.accounts.filter((a) => (a.currencyCode || 'BRL') === 'BRL');
     const res = NextResponse.json(
       { ...data, accounts, provider: getFinanceProviderKind() },
-      { headers: timingHeaders('GET /api/bootstrap', start) },
+      {
+        headers: {
+          ...timingHeaders('GET /api/bootstrap', start),
+          // Origem do payload p/ medição (sem dado sensível):
+          // snapshot = guardado válido; recomputed = recalculado agora;
+          // direct = snapshot indisponível (pré-migração).
+          'X-Settle-Snapshot': source,
+        },
+      },
     );
     if (auth.rotatedCookie) res.headers.set('Set-Cookie', auth.rotatedCookie);
     return res;

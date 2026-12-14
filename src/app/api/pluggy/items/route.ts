@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRepository } from '@/lib/db/memory';
 import { friendlyErrorMessage, logApiError } from '@/lib/friendly-error';
 import { requireSession } from '@/lib/auth/sessions';
+import { bumpDataVersion } from '@/lib/data/snapshot';
 
 /**
  * GET /api/pluggy/items — conexões Pluggy já salvas (itemIds).
@@ -62,6 +63,8 @@ export async function POST(req: NextRequest) {
       connectorName: body?.connectorName,
       status: body?.status ?? 'ACTIVE',
     });
+    // §8.19: conexão nova muda o payload (connections/pluggyCount).
+    await bumpDataVersion('pluggy-items:save');
     return NextResponse.json({ item }, { status: 201 });
   } catch (err) {
     logApiError('[api/pluggy/items] POST falhou:', err);

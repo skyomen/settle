@@ -6,6 +6,8 @@ import {
   logApiError,
 } from '@/lib/friendly-error';
 import { requireSession } from '@/lib/auth/sessions';
+import { getFinanceProvider } from '@/lib/data';
+import { prewarmBootstrapSnapshots } from '@/lib/data/snapshot';
 
 /**
  * POST /api/pluggy/sync { itemId? }
@@ -37,9 +39,17 @@ export async function POST(req: NextRequest) {
   try {
     if (itemId) {
       const result = await syncItem(itemId, 'default');
+      // §8.19: pré-aquece o mês corrente — a revalidação do cliente
+      // logo em seguida pega o snapshot pronto. Falha não derruba o sync.
+      await prewarmBootstrapSnapshots((month) =>
+        getFinanceProvider().getBootstrap(month),
+      );
       return NextResponse.json({ ok: true, ...result });
     }
     const { results } = await syncAllItems('default');
+    await prewarmBootstrapSnapshots((month) =>
+      getFinanceProvider().getBootstrap(month),
+    );
     const failed = results.filter((r): r is { itemId: string; error: string } => 'error' in r);
     return NextResponse.json({ ok: failed.length === 0, results, failed: failed.length });
   } catch (err) {

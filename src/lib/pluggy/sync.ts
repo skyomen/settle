@@ -79,6 +79,7 @@ import type { FinanceRepository } from '@/lib/db/repository';
 import { installmentInMonth } from '@/lib/db/repository';
 import { normalizeDescription } from '@/lib/data/recurrence';
 import type { Card, Installment, Transaction } from '@/lib/types';
+import { bumpDataVersion, bumpDataVersionBestEffort } from '@/lib/data/snapshot';
 
 export interface SyncItemResult {
   itemId: string;
@@ -198,7 +199,7 @@ async function cardCycleDays(account: PluggyAccount): Promise<DerivedCycle> {
   });
 }
 
-export async function syncItem(itemId: string, userId = 'default'): Promise<SyncItemResult> {
+async function syncItemInner(itemId: string, userId = 'default'): Promise<SyncItemResult> {
   const repo = requireSyncRepo(getRepository());
   const now = new Date();
   const nowMonth = currentMonthKey();
@@ -489,4 +490,27 @@ export async function syncAllItems(userId = 'default'): Promise<SyncAllResult> {
     }
   }
   return { results };
+}
+
+/**
+ * Sync de um item com invalidação do snapshot (§8.19): todo sync que
+ * grava (contas/cartões/transações/parcelas/receita/posições e o
+ * lastSyncAt que alimenta o rótulo "Dados do banco às HH:MM") incrementa
+ * a versão dos dados ao final — a próxima abertura recalcula ou pega o
+ * snapshot pré-aquecido, nunca o número anterior ao sync. Se o sync
+ * morrer no meio, pode ter gravado parte: bump best-effort antes de
+ * propagar o erro. Bump que falha de verdade após sync ok faz o sync
+ * reportar falha (o cliente/cron repete; sync é idempotente) em vez de
+ * deixar snapshot velho servindo em silêncio.
+ */
+export async function syncItem(itemId: string, userId = 'default'): Promise<SyncItemResult> {
+  let result: SyncItemResult;
+  try {
+    result = await syncItemInner(itemId, userId);
+  } catch (err) {
+    await bumpDataVersionBestEffort(`sync-falhou:${itemId}`);
+    throw err;
+  }
+  await bumpDataVersion(`sync:${itemId}`);
+  return result;
 }

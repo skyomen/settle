@@ -47,6 +47,8 @@ model User {
   deletedFixedBills     DeletedFixedBill[]
   suggestionResolutions SuggestionResolution[]
   sessions              Session[]
+  dataVersion           DataVersion?
+  bootstrapSnapshots    BootstrapSnapshot[]
 
   @@map("users")
 }
@@ -436,4 +438,36 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+// Versão dos dados financeiros (§8.19): contador monotônico por usuário,
+// incrementado depois de TODA escrita que pode mudar o payload do
+// bootstrap (edições, sync). É o que valida o snapshot abaixo.
+// Migração: supabase/migrations/20261214_bootstrap_snapshot.sql (com
+// GRANT para o role dashboard_app). Antes dela, o app calcula direto.
+model DataVersion {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version   BigInt   @default(0)
+  updatedAt DateTime @default(now())
+
+  @@map("data_versions")
+}
+
+// Snapshot do bootstrap no servidor (§8.19): payload JSON pré-calculado
+// por usuário+mês, servido só quando dataVersion == versão corrente,
+// computedDate == hoje do engine e schemaVersion == a do código.
+// Nada guardado no aparelho. Mesma migração do DataVersion.
+model BootstrapSnapshot {
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month         String // 'YYYY-MM'
+  dataVersion   BigInt
+  schemaVersion Int
+  computedDate  String // 'YYYY-MM-DD' do engine no cálculo
+  payload       Json
+  computedAt    DateTime @default(now())
+
+  @@id([userId, month])
+  @@map("bootstrap_snapshots")
 }

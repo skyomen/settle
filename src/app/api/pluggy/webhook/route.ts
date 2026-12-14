@@ -3,6 +3,8 @@ import { WEBHOOK_SIGNATURE_HEADER, verifyWebhookSignature } from 'pluggy-sdk';
 import { fetchItemInfo } from '@/lib/pluggy/client';
 import { syncItem } from '@/lib/pluggy/sync';
 import { getRepository } from '@/lib/db/memory';
+import { getFinanceProvider } from '@/lib/data';
+import { bumpDataVersionBestEffort, prewarmBootstrapSnapshots } from '@/lib/data/snapshot';
 
 /**
  * POST /api/pluggy/webhook — recebe eventos da Pluggy para re-sincronizar.
@@ -69,12 +71,18 @@ async function updateItemStatus(
     status,
     lastSyncAt: lastSyncAt ?? existing.lastSyncAt,
   });
+  // §8.19: status da conexão entra no payload (connections).
+  await bumpDataVersionBestEffort('webhook:item-status');
 }
 
 /** Roda o sync sem travar a resposta; erro vai só para o log. */
 function syncInBackground(itemId: string, why: string): void {
-  void syncItem(itemId, USER_ID).then(
-    (r) => {
+  void syncItem(itemId, USER_ID)
+    .then(async (r) => {
+      // §8.19: snapshot do mês corrente nasce recalculado.
+      await prewarmBootstrapSnapshots((month) =>
+        getFinanceProvider().getBootstrap(month),
+      );
       console.log(
         `[pluggy-webhook] sync após ${why}: item ${itemId} — ` +
           `${r.accounts} contas, ${r.cards} cartões, ${r.transactions} transações, ` +
@@ -155,6 +163,7 @@ export async function POST(req: NextRequest) {
             connectorName: info?.connectorName,
             status: info?.status === 'LOGIN_ERROR' ? 'LOGIN_ERROR' : 'ACTIVE',
           });
+          await bumpDataVersionBestEffort('webhook:item-created');
           syncInBackground(itemId, 'item/created');
         }
         break;
@@ -187,6 +196,7 @@ export async function POST(req: NextRequest) {
       case 'item/deleted': {
         if (itemId) {
           await getRepository().deletePluggyItem(itemId);
+          await bumpDataVersionBestEffort('webhook:item-deleted');
           console.log(`[pluggy-webhook] item/deleted: conexão ${itemId} removida.`);
         }
         break;
