@@ -24,6 +24,10 @@ import type {
   TxFlag,
 } from '@/lib/db/repository';
 import { installmentInMonth } from '@/lib/db/repository';
+import {
+  appendCollectionObservation,
+  type CollectionObservation,
+} from '@/lib/collection-log';
 import { fullName, normalizeEmail, normalizeName } from '@/lib/auth/password';
 import type { Card, FixedBill, Installment, InstallmentDef, Transaction } from '@/lib/types';
 import { PrismaFinanceRepository } from '@/lib/db/prisma';
@@ -198,12 +202,28 @@ export class MemoryRepository implements FinanceRepository {
     // Atualização (ex.: sync atualizando lastSyncAt) não pode resetar a data
     // da conexão: preserva o createdAt original quando o registro já existe.
     const prev = this.pluggyItems.get(item.id);
-    const rec: PluggyItemRecord = { ...item, createdAt: prev?.createdAt ?? now, updatedAt: now };
+    const rec: PluggyItemRecord = {
+      ...item,
+      collectionLog: item.collectionLog ?? prev?.collectionLog,
+      createdAt: prev?.createdAt ?? now,
+      updatedAt: now,
+    };
     this.pluggyItems.set(item.id, rec);
     return rec;
   }
   async deletePluggyItem(id: string): Promise<void> {
     this.pluggyItems.delete(id);
+  }
+  async recordCollectionObservation(
+    userId: string,
+    itemId: string,
+    obs: CollectionObservation,
+  ): Promise<void> {
+    const rec = [...this.pluggyItems.values()].find(
+      (i) => i.userId === userId && i.itemId === itemId,
+    );
+    if (!rec) return;
+    rec.collectionLog = appendCollectionObservation(rec.collectionLog ?? [], obs);
   }
 
   // ── Contas, receita, categorias e pagamentos de fixas ──

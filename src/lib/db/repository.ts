@@ -6,6 +6,7 @@
  * Postgres/Supabase). `getRepository()` em src/lib/db/memory.ts devolve o
  * Prisma quando `DATABASE_URL` está definida, senão o em memória.
  */
+import type { CollectionObservation } from '@/lib/collection-log';
 import type {
   Card,
   FixedBill,
@@ -23,6 +24,12 @@ export interface PluggyItemRecord {
   status: string; // ACTIVE | LOGIN_ERROR | OUTDATED ...
   /** Última sincronização bem-sucedida do item (atualizada a cada sync). */
   lastSyncAt?: Date;
+  /**
+   * Histórico de observações da coleta da fonte (§8.20): quando o app
+   * sincronizou × hora da coleta (sourceUpdatedAt). Só para acompanhar
+   * a margem do sync diário das 12h; não alimenta número nenhum.
+   */
+  collectionLog?: CollectionObservation[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -256,6 +263,15 @@ export interface FinanceRepository {
   listPluggyItems(userId: string): Promise<PluggyItemRecord[]>;
   savePluggyItem(item: Omit<PluggyItemRecord, 'createdAt' | 'updatedAt'>): Promise<PluggyItemRecord>;
   deletePluggyItem(id: string): Promise<void>;
+  /**
+   * Registra uma observação da coleta da fonte (§8.20), best-effort:
+   * sem a coluna migrada, não grava e não falha o sync.
+   */
+  recordCollectionObservation(
+    userId: string,
+    itemId: string,
+    obs: CollectionObservation,
+  ): Promise<void>;
   // Contas bancárias / de investimento (saldos reais da Pluggy)
   listAccounts(userId: string): Promise<AccountRecord[]>;
   upsertAccount(

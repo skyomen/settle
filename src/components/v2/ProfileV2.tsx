@@ -106,7 +106,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Como os cartões são sincronizados?',
-    a: 'Depois que você autoriza no banco, a conexão traz saldo, limite, fatura e lançamentos para o app. Na tela do cartão, o botão Sincronizar busca as novidades na hora; o horário da última sincronização aparece no detalhe de cada cartão.',
+    a: 'Depois que você autoriza no banco, a conexão traz saldo, limite, fatura e lançamentos para o app. A sincronização automática acontece todo dia às 12h e também quando você abre o app; na tela do cartão, o botão Sincronizar busca as novidades na hora. O horário da última sincronização aparece no detalhe de cada cartão, e perto do total a Home mostra de quando são os dados do banco.',
   },
   {
     q: 'Como funciona o ciclo de fatura?',

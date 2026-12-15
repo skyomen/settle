@@ -42,6 +42,11 @@ import type {
   TxFlag,
 } from '@/lib/db/repository';
 import { installmentInMonth } from '@/lib/db/repository';
+import {
+  appendCollectionObservation,
+  parseCollectionLog,
+  type CollectionObservation,
+} from '@/lib/collection-log';
 import { fullName, normalizeEmail, normalizeName } from '@/lib/auth/password';
 import type { Card, FixedBill, Installment, InstallmentDef, Transaction } from '@/lib/types';
 import { isManualTransactionId } from '@/lib/types';
@@ -1248,6 +1253,42 @@ export class PrismaFinanceRepository implements FinanceRepository {
 
   async deletePluggyItem(id: string): Promise<void> {
     await this.db.pluggyItem.deleteMany({ where: { id } });
+  }
+
+  /**
+   * §8.20: histórico da hora da coleta da fonte na própria conexão.
+   * Best-effort de verdade: sem a coluna (migração
+   * 20261215_collection_log.sql ainda não aplicada, P2022) ou sem a
+   * linha do item, não grava e não falha — o acompanhamento nunca
+   * pode derrubar um sync. O select enxuto das leituras normais não
+   * inclui a coluna, então nada muda antes da migração.
+   */
+  async recordCollectionObservation(
+    userId: string,
+    itemId: string,
+    obs: CollectionObservation,
+  ): Promise<void> {
+    try {
+      const row = await this.db.pluggyItem.findFirst({
+        where: { userId, itemId },
+        select: { id: true, collectionLog: true },
+      });
+      if (!row) return;
+      const next = appendCollectionObservation(
+        parseCollectionLog(row.collectionLog),
+        obs,
+      );
+      await this.db.pluggyItem.update({
+        where: { id: row.id },
+        data: { collectionLog: next as unknown as Prisma.InputJsonValue },
+        select: { id: true },
+      });
+    } catch (err) {
+      const code = (err as { code?: unknown } | null)?.code;
+      if (code !== 'P2022') {
+        console.error('[coleta-fonte] registro da observação falhou:', err);
+      }
+    }
   }
 
   // ── Contas bancárias / de investimento ─────────────────────────────────

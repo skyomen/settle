@@ -220,6 +220,11 @@ model PluggyItem {
   connectorName String?
   status        String    @default("ACTIVE")
   lastSyncAt    DateTime?
+  // Histórico da hora da coleta da fonte (§8.20): observações
+  // {observedAt, sourceUpdatedAt, trigger} para acompanhar a margem
+  // do sync diário das 12h. Migração 20261215_collection_log.sql;
+  // o código funciona antes dela (registro best-effort).
+  collectionLog Json?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

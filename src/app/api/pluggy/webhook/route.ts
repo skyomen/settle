@@ -77,7 +77,7 @@ async function updateItemStatus(
 
 /** Roda o sync sem travar a resposta; erro vai só para o log. */
 function syncInBackground(itemId: string, why: string): void {
-  void syncItem(itemId, USER_ID)
+  void syncItem(itemId, USER_ID, 'webhook')
     .then(async (r) => {
       // §8.19: snapshot do mês corrente nasce recalculado.
       await prewarmBootstrapSnapshots((month) =>

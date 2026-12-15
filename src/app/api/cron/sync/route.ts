@@ -10,13 +10,16 @@ import {
 } from '@/lib/friendly-error';
 
 /**
- * GET /api/cron/sync — sincronização diária das 17h (§8.18).
+ * GET /api/cron/sync — sincronização diária das 12h (§8.18/§8.20).
  *
- * Agendada em vercel.json ("0 20 * * *" UTC = 17:00
- * America/Sao_Paulo; o Brasil não tem horário de verão). A ideia é
- * pegar os dados assim que a coleta diária da fonte Open Finance
- * tiver acontecido, para o dado fresco já estar esperando quando o
- * Meykson abrir o app. NÃO substitui a sincronização ao abrir
+ * Agendada em vercel.json ("0 15 * * *" UTC = 12:00
+ * America/Sao_Paulo; o Brasil não tem horário de verão). Era 17h
+ * (§8.18) e mudou para 12h em 15/12/2026 (§8.20): a coleta diária
+ * da fonte acontece no fim da manhã, então copiar às 17h trazia uma
+ * coleta que já nasceu faltando a compra do meio-dia; às 12h o sync
+ * copia logo depois da coleta e traz o dia anterior completo. Cada
+ * sync registra a hora da coleta observada (§8.20) para confirmar
+ * se 12h tem margem ou se precisa mover. NÃO substitui a sincronização ao abrir
  * (§8.15/§8.16) e não acelera a coleta da fonte (MeuPluggy coleta
  * 1×/24h e o item proxy não aceita atualização manual — §8.16):
  * ela só copia para o banco do app o que a fonte já coletou.
@@ -53,7 +56,7 @@ export async function GET(req: NextRequest) {
   );
   if (decision === 'missing-secret') {
     logApiError(
-      '[cron-sync] CRON_SECRET não configurado na Vercel; sincronização das 17h não executada.',
+      '[cron-sync] CRON_SECRET não configurado na Vercel; sincronização das 12h não executada.',
       new Error('missing CRON_SECRET'),
     );
     return NextResponse.json(
@@ -66,7 +69,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const { results } = await syncAllItems('default');
+    const { results } = await syncAllItems('default', 'cron');
     // Retry transitório por item que falhou (mesma política do
     // cliente, §8.16): sync é idempotente, repetir é seguro.
     for (let attempt = 0; attempt < RETRY_DELAYS_MS.length; attempt++) {
@@ -78,14 +81,14 @@ export async function GET(req: NextRequest) {
       for (const i of failedIdx) {
         const itemId = results[i].itemId;
         try {
-          results[i] = await syncItem(itemId, 'default');
+          results[i] = await syncItem(itemId, 'default', 'cron');
         } catch (err) {
           logApiError(`[cron-sync] item ${itemId} falhou no retry:`, err);
           results[i] = { itemId, error: 'Falha na sincronização.' };
         }
       }
     }
-    // §8.19: snapshot nasce recalculado — abrir à noite não paga o
+    // §8.19: snapshot nasce recalculado — abrir depois do sync não paga o
     // cálculo. Mês corrente + vizinhos já cacheados, em sequência;
     // falha aqui não derruba o sync (a leitura recalcula no fallback).
     await prewarmBootstrapSnapshots(

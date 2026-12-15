@@ -5,7 +5,7 @@
  *
  * Problema: abrir o app pagava ~16 consultas seriais (connection_limit=1)
  * + recálculo completo do engine, toda vez, embora o dado do banco mude
- * 1×/dia (coleta Open Finance 1×/24h; sync às 17h, ao abrir e manual) e
+ * 1×/dia (coleta Open Finance 1×/24h; sync às 12h, ao abrir e manual) e
  * nas edições manuais dele. Agora o payload do bootstrap é pré-calculado
  * e guardado no banco do app, versionado:
  *
@@ -526,7 +526,7 @@ export async function bumpDataVersionBestEffort(
 /**
  * Pré-aquece o snapshot após um sync: mês corrente sempre; vizinhos já
  * cacheados (mês anterior/seguinte) só quando `neighbors` — no cron das
- * 17h ninguém está esperando; no sync manual/auto a resposta não espera
+ * 12h ninguém está esperando; no sync manual/auto a resposta não espera
  * vizinho (a revalidação do cliente pega o mês corrente já pronto e
  * vizinho recalcula na visita). Sequencial (conexão única), teto de 3
  * meses, falha em um não derruba os outros nem o sync — só loga.

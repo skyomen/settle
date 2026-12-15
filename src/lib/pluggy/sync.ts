@@ -80,6 +80,7 @@ import { installmentInMonth } from '@/lib/db/repository';
 import { normalizeDescription } from '@/lib/data/recurrence';
 import type { Card, Installment, Transaction } from '@/lib/types';
 import { bumpDataVersion, bumpDataVersionBestEffort } from '@/lib/data/snapshot';
+import type { SyncTrigger } from '@/lib/collection-log';
 
 export interface SyncItemResult {
   itemId: string;
@@ -199,7 +200,11 @@ async function cardCycleDays(account: PluggyAccount): Promise<DerivedCycle> {
   });
 }
 
-async function syncItemInner(itemId: string, userId = 'default'): Promise<SyncItemResult> {
+async function syncItemInner(
+  itemId: string,
+  userId = 'default',
+  trigger: SyncTrigger = 'app',
+): Promise<SyncItemResult> {
   const repo = requireSyncRepo(getRepository());
   const now = new Date();
   const nowMonth = currentMonthKey();
@@ -463,6 +468,25 @@ async function syncItemInner(itemId: string, userId = 'default'): Promise<SyncIt
     await repo.savePluggyItem({ id: itemId, userId, itemId, status: 'ACTIVE', lastSyncAt: now });
   }
 
+  // §8.20: registra a hora da coleta observada neste sync, para
+  // acompanhar se o sync diário das 12h tem margem depois da coleta
+  // da fonte (fim da manhã). Log estruturado sempre (consultável nos
+  // logs da Vercel mesmo antes da migração da coluna) + histórico
+  // durável na conexão, best-effort — nunca derruba o sync.
+  const observation = {
+    observedAt: now.toISOString(),
+    sourceUpdatedAt: itemInfo?.lastUpdatedAt ?? null,
+    trigger,
+  };
+  console.log(
+    '[coleta-fonte] ' + JSON.stringify({ itemId, ...observation }),
+  );
+  await repo
+    .recordCollectionObservation(userId, itemId, observation)
+    .catch((err) =>
+      console.error('[coleta-fonte] registro falhou:', err),
+    );
+
   return {
     itemId,
     accounts: accounts.length,
@@ -476,13 +500,16 @@ async function syncItemInner(itemId: string, userId = 'default'): Promise<SyncIt
   };
 }
 
-export async function syncAllItems(userId = 'default'): Promise<SyncAllResult> {
+export async function syncAllItems(
+  userId = 'default',
+  trigger: SyncTrigger = 'app',
+): Promise<SyncAllResult> {
   const repo = getRepository();
   const items = await repo.listPluggyItems(userId);
   const results: SyncAllResult['results'] = [];
   for (const item of items) {
     try {
-      results.push(await syncItem(item.itemId, userId));
+      results.push(await syncItem(item.itemId, userId, trigger));
     } catch (err) {
       // Item 14: o detalhe fica só no log; a resposta leva só o genérico.
       console.error(`[pluggy-sync] item ${item.itemId} falhou:`, err);
@@ -503,10 +530,14 @@ export async function syncAllItems(userId = 'default'): Promise<SyncAllResult> {
  * reportar falha (o cliente/cron repete; sync é idempotente) em vez de
  * deixar snapshot velho servindo em silêncio.
  */
-export async function syncItem(itemId: string, userId = 'default'): Promise<SyncItemResult> {
+export async function syncItem(
+  itemId: string,
+  userId = 'default',
+  trigger: SyncTrigger = 'app',
+): Promise<SyncItemResult> {
   let result: SyncItemResult;
   try {
-    result = await syncItemInner(itemId, userId);
+    result = await syncItemInner(itemId, userId, trigger);
   } catch (err) {
     await bumpDataVersionBestEffort(`sync-falhou:${itemId}`);
     throw err;
