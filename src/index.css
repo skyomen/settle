@@ -526,10 +526,24 @@
 
   /* Regua de meses: o unico lugar com blur permitido */
   .month-ruler-glass {
-    background: hsl(var(--background) / 0.78);
-    backdrop-filter: saturate(140%) blur(12px);
-    -webkit-backdrop-filter: saturate(140%) blur(12px);
-    border-bottom: 1px solid hsl(var(--border));
+    /* vidro do v2: sem fundo sólido, o conteúdo sobe por baixo desfocado,
+       com o blur dissolvendo para baixo (máscara) */
+    isolation: isolate;
+    background: hsl(var(--background) / 0.22);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .month-ruler-glass::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: -24px;
+    z-index: -1;
+    pointer-events: none;
+    background: hsl(var(--background) / .14);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
   }
 
   /* Friso vertical a esquerda (natureza do lancamento): 3px de cor cheia mais um
@@ -1174,6 +1188,57 @@
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* ---------- Régua de meses de vidro (Settle v2) ----------
+   Sem fundo sólido: o conteúdo sobe por baixo desfocado. O blur é
+   progressivo em camadas — mais forte no alto, dissolvendo para baixo
+   com máscara — como a barra de vidro da prévia v2. */
+.regua-vidro {
+  isolation: isolate;
+}
+.regua-vidro-camada {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: hsl(var(--background) / .18);
+}
+.regua-vidro-camada-1 {
+  bottom: -30px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+}
+.regua-vidro-camada-2 {
+  bottom: -16px;
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 100%);
+}
+.regua-vidro-camada-3 {
+  bottom: -6px;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 100%);
+}
+/* faixa contínua: snap no centro e bordas que se dissolvem */
+.regua-faixa {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+/* botãozinho de vidro "voltar ao mês atual" */
+.regua-salto {
+  background: linear-gradient(155deg, hsl(var(--foreground) / .22), hsl(var(--foreground) / .07) 52%, hsl(var(--foreground) / .13));
+  box-shadow: inset 0 1px 0 hsl(var(--foreground) / .35), 0 8px 20px rgb(0 0 0 / .28);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
 }
 
 @media (prefers-reduced-motion: reduce) {
