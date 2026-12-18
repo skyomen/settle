@@ -35,12 +35,12 @@ const ATOS: { rotulo: string; itens: ItemNav[] }[] = [
     itens: [
       { para: "/", rotulo: "Visão Geral", Icone: Home },
       { para: "/lancamentos", rotulo: "Lançamentos", Icone: ListOrdered },
-      { para: "/contas-cartoes", rotulo: "Cartões", Icone: CreditCard },
     ],
   },
   {
     rotulo: "Acompanhar",
     itens: [
+      { para: "/contas-cartoes", rotulo: "Cartões", Icone: CreditCard },
       { para: "/fluxo-caixa", rotulo: "Fluxo de Caixa", Icone: Telescope },
       // vizinho do fluxo de propósito: um responde "quanto vai sobrar" e o outro
       // "quanto a gente tem", e é a mesma pergunta em dois tempos.

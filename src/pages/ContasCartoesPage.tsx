@@ -27,7 +27,7 @@ import {
 } from "@/lib/fechamento";
 import { avulsasCartaoNoMes } from "@/lib/avulsas";
 import { contasCorrentes } from "@/lib/contas";
-import { diaEfetivoNoMes, mesDoFechamentoDaFatura } from "@/lib/ciclo";
+import { diaEfetivoNoMes, mesAlvoParaGastoEmCartao, mesDoFechamentoDaFatura } from "@/lib/ciclo";
 import { alterarCadastroCartao } from "@/lib/pagamentosFatura";
 import { faturasPagasAfetadasNaAlteracao, type FaturaPagaAfetada } from "@/lib/protecaoFaturaPaga";
 import ConfirmacaoFaturaPaga from "@/components/outliers/ConfirmacaoFaturaPaga";
@@ -713,7 +713,11 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
 
   /** a face do cartão no celular: os mesmos números do card do desktop, já escritos */
   const itemDoCartao = (c: Cartao): ItemCartao => {
-    const fatura = faturaDoMes(c.nome);
+    // fatura ATUAL: a aberta hoje (fecha 3, vence 10: em 18/dez é a que vence em jan,
+    // só com gastos após 3/dez). Mês navegado diferente de hoje mostra a dele.
+    const miFatura = mesSel === hojeReal ? mesAlvoParaGastoEmCartao(estado, c.nome, new Date()) : mesSel;
+    const fatura = miFatura === mesSel ? faturaDoMes(c.nome)
+      : { cartao: c.nome, mi: miFatura, valor: faturaPrevista(estado, miFatura, c.nome), tick: undefined };
     const fat = fatura.valor;
     const pago = fatura.tick;
     const media = media12[c.nome] ?? 0;
@@ -724,11 +728,11 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
       nome: c.nome, cor: c.cor, corDoGlifo: corDoTextoNaBarra(c.cor),
       vence: c.vence ? `•••• vence ${doisDigitos(c.vence)}` : "•••• sem vencimento",
       fecha: c.fecha ? `fecha ${doisDigitos(c.fecha)}` : "sem fechamento",
-      rotuloFatura: `fatura de ${mesLabel(estado, mesSel)}`,
+      rotuloFatura: `fatura atual · vence ${mesLabel(estado, miFatura)}`,
       valor: fat, valorTexto: fmtBRLcent(fat), media, mediaTexto: fmtCompact(media),
       paga: pago ? `paga em ${dataCurta(pago.pagoEm)}` : undefined,
       manual: manual(c.nome),
-      situacao: fat > 0 ? `vence dia ${c.vence ?? "a definir"} de ${mesLabel(estado, mesSel)}` : "sem fatura neste mês",
+      situacao: fat > 0 ? `vence dia ${c.vence ?? "a definir"} de ${mesLabel(estado, miFatura)}` : "sem fatura neste mês",
       limite: pctLimite != null && c.limite
         ? { usado: fat, total: c.limite, texto: `${pctLimite}% do limite de ${fmtBRLcent(c.limite)}` }
         : undefined,
@@ -738,7 +742,7 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
       atrasada: atrasada ? `Atrasada: ${textoAtraso(estado, atrasada)}` : undefined,
       aoAbrir: () => abrirFatura(c, fat, !!pago),
       aoEditar: () => abrirEditor(c),
-      aoPagar: !pago && fat > 0 ? () => setPagando(fatura) : undefined,
+      aoPagar: !pago && fat > 0 && miFatura === mesSel ? () => setPagando(fatura) : undefined,
       aoDesfazer: pago ? () => desfazerPagamento(c.nome) : undefined,
     };
   };
@@ -769,7 +773,7 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
           aviso={correntes.length > 0 && heranca.cartoesSemConta > 0
             ? `${heranca.cartoesSemConta} ${heranca.cartoesSemConta === 1 ? "cartão ainda não diz" : "cartões ainda não dizem"} de qual conta sai a fatura. Toque no lápis para escolher.`
             : undefined}
-          aoNovo={abrirNovo}
+          aoNovo={abrirNovo} conexoes={bruto ? { usadas: Math.min(bruto.itens.length,5), total: 5 } : undefined}
           cabecalhoExtra={<ChipMesFechado estado={estado} mi={mesSel} />}
           ordem={(
             <label className="relative inline-flex min-h-9 items-center rounded-full border border-border bg-card pl-3 pr-7 txt-micro font-medium">

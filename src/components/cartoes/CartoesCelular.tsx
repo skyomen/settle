@@ -90,7 +90,7 @@ export interface BoardDoCiclo {
   diaHoje: number | null;
 }
 
-export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, cabecalhoExtra, embutida }: {
+export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, cabecalhoExtra, embutida, conexoes }: {
   resumo: ResumoCartoes;
   cartoes: ItemCartao[];
   board: BoardDoCiclo;
@@ -99,16 +99,38 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
   aoNovo?: () => void;
   cabecalhoExtra?: ReactNode;
   embutida?: boolean;
+  conexoes?: { usadas: number; total: number };
 }) {
   return (
     <div className="pb-2">
       <header className="flex items-center justify-between gap-3">
         {!embutida && <h1 className="text-[24px] font-semibold tracking-tight">Cartões</h1>}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           {cabecalhoExtra}
+          {aoNovo && !embutida && (
+            <button type="button" onClick={aoNovo} aria-label="Adicionar novo cartão"
+              className="pressionavel inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-card px-3.5 txt-micro font-semibold">
+              <Plus size={14} aria-hidden /> Adicionar cartão
+            </button>
+          )}
           <BotaoOlho />
         </div>
       </header>
+
+      {conexoes && !embutida && (
+        <section aria-label="Conexões Open Finance" className="mt-3 rounded-[20px] border border-border bg-card p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="txt-micro font-semibold text-muted-foreground">Conexões Open Finance</p>
+            <p className="text-[21px] font-extrabold nums">{conexoes.usadas} de {conexoes.total}</p>
+          </div>
+          <div className="mt-3 flex gap-1.5" aria-hidden>
+            {Array.from({ length: conexoes.total }, (_, i) => (
+              <span key={i} className="h-[9px] flex-1 rounded-full"
+                style={{ background: i < conexoes.usadas ? "hsl(var(--success))" : "hsl(var(--border))" }} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section aria-label="Resumo das faturas" className="mt-3 rounded-[20px] border border-border bg-card p-4">
         <p className="txt-micro text-muted-foreground">{resumo.rotulo}</p>
@@ -136,7 +158,7 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
       {cartoes.length > 0 && (
         <section aria-label="Faturas do mês" className="mt-6">
           <div className="mb-2.5 flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold tracking-tight">Faturas</h2>
+            <h2 className="eyebrow">Meus cartões</h2>
             {ordem}
           </div>
           <Carrossel cartoes={cartoes} />
@@ -152,6 +174,9 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
               diaFecha: c.diaFecha, diaVence: c.diaVence, pago: c.pago, rotulo: c.rotulo }))} />
         </section>
       )}
+      <p className="mt-6 txt-micro leading-relaxed text-muted-foreground">
+        O saldo consumido é o total bloqueado no limite. Ele é liberado aos poucos, conforme cada fatura é paga. Toque em um cartão para ver o ciclo, a fatura e as parcelas.
+      </p>
     </div>
   );
 }
