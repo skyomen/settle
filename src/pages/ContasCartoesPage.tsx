@@ -436,11 +436,19 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
    * Fatura paga é fato em todas as lentes desta página, inclusive quando o previsto zerou. A
    * fechada que o banco informou e ainda não tem tique vale o total dele (M5, DEC-O-0023).
    */
+  const hojeReal = mesIndexHoje(estado);
+  // FATURA ATUAL no mês de hoje: a aberta (fecha 3, vence 10: em 18/dez é a que vence
+  // em jan, só gastos após 3/dez), não a que venceu dia 10. Resumo e maior seguem.
+  const miDaFatura = (nome: string) => mesSel === hojeReal
+    ? mesAlvoParaGastoEmCartao(estado, nome, new Date()) : mesSel;
   const ticksDoMes = useMemo(() => execucaoDoMes(estado, mesSel).ticks, [estado, mesSel]);
-  const porCartaoDoMes = useMemo(() => Object.fromEntries(Object.entries(porCartaoPrevisto)
-    .map(([nome, previsto]) => [nome, ticksDoMes[chaveFatura(nome)]?.valorReal
-      ?? (bruto && faturaFechadaDoBanco(estado, bruto, nome, mesSel)) ?? previsto])),
-  [porCartaoPrevisto, ticksDoMes, estado, bruto, mesSel]);
+  const porCartaoDoMes = useMemo(() => Object.fromEntries(estado.cartoes.map(c => {
+    const mi = miDaFatura(c.nome);
+    const tick = execucaoDoMes(estado, mi).ticks[chaveFatura(c.nome)];
+    return [c.nome, tick?.valorReal
+      ?? (bruto && faturaFechadaDoBanco(estado, bruto, c.nome, mi))
+      ?? faturaPrevista(estado, mi, c.nome)];
+  })), [estado, bruto, mesSel, hojeReal]);
   const faturas = useMemo(
     () => Object.entries(porCartaoDoMes).filter(([nome, v]) => v > 0 || ticksDoMes[chaveFatura(nome)])
       .sort((a, b) => b[1] - a[1]),
@@ -454,7 +462,6 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
 
   const ndAnterior = diasNoMes(estado, mesSel - 1);
   const ndAtual = diasNoMes(estado, mesSel);
-  const hojeReal = mesIndexHoje(estado);
   // Hoje fora do horizonte: o primeiro mes assume o posto de mes operavel.
   const hojeIdx = hojeReal ?? 0;
   const diaHoje = hojeReal === mesSel ? Math.min(new Date().getDate(), ndAtual) : null;
@@ -715,7 +722,7 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
   const itemDoCartao = (c: Cartao): ItemCartao => {
     // fatura ATUAL: a aberta hoje (fecha 3, vence 10: em 18/dez é a que vence em jan,
     // só com gastos após 3/dez). Mês navegado diferente de hoje mostra a dele.
-    const miFatura = mesSel === hojeReal ? mesAlvoParaGastoEmCartao(estado, c.nome, new Date()) : mesSel;
+    const miFatura = miDaFatura(c.nome);
     const fatura = miFatura === mesSel ? faturaDoMes(c.nome)
       : { cartao: c.nome, mi: miFatura, valor: faturaPrevista(estado, miFatura, c.nome), tick: undefined };
     const fat = fatura.valor;
@@ -753,7 +760,7 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
       {celular ? (
         <CartoesCelular embutida={embutida}
           resumo={{
-            rotulo: `Faturas de ${mesLongo(estado, mesSel)}`,
+            rotulo: mesSel === hojeReal ? "Faturas atuais" : `Faturas de ${mesLongo(estado, mesSel)}`,
             total: totalFaturas, totalTexto: fmtBRLcent(totalFaturas),
             pago: totalPago, pagoTexto: fmtBRLcent(totalPago),
             faltaTexto: fmtBRLcent(Math.max(totalFaturas - totalPago, 0)),
@@ -808,7 +815,7 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
       </div>)}
 
       <div className="grid gap-3 md:grid-cols-3">
-        <StatCard rotulo="Total em faturas do mês" valor={<NumeroQueConta valor={totalFaturas} formatar={fmtBRLcent} />}
+        <StatCard rotulo={mesSel === hojeReal ? "Total em faturas atuais" : "Total em faturas do mês"} valor={<NumeroQueConta valor={totalFaturas} formatar={fmtBRLcent} />}
           Icone={CreditCard} corIcone="hsl(var(--primary))"
           sub={faturas.length ? `${faturas.length} ${faturas.length === 1 ? "cartão com fatura" : "cartões com fatura"}. ${algumaPeloBanco
             ? "Pagas pelo valor registrado; fechadas pelo total do banco; abertas pelo previsto."
