@@ -508,9 +508,9 @@ export function OutliersProvider({ children, armazenamento: injetado, fonteDoBan
     const { aplicarDoBanco } = motorDoBanco;
     const hoje = hojeISO();
     const base = estadoAtual.current;
-    const aplicado = aplicarDoBanco(ligarAutomaticamente(base, brutoDoBanco, hoje), brutoDoBanco, hoje);
+    const aplicado = aplicarDoBanco(ligarAutomaticamente(base, brutoDoBanco, new Date().toISOString()), brutoDoBanco, hoje);
     if (aplicado === base) return;
-    setEstado(s => (s === base ? aplicado : aplicarDoBanco(ligarAutomaticamente(s, brutoDoBanco, hoje), brutoDoBanco, hoje)));
+    setEstado(s => (s === base ? aplicado : aplicarDoBanco(ligarAutomaticamente(s, brutoDoBanco, new Date().toISOString()), brutoDoBanco, hoje)));
   }, [brutoDoBanco, partida, setEstado]);
 
   /**

@@ -30,6 +30,18 @@ export interface PropostaDeLigacao {
 
 const TIPO = { conta: "Conta corrente", cartao: "Cartão", investimento: "Investimentos" } as const;
 
+/**
+ * O `desde` da ligação é um INSTANTE ISO, e a validação do plano o exige assim.
+ * A ligação automática nasceu recebendo só a data de hoje ("2026-12-18"): o plano
+ * ficava inválido e cada compra do banco era recusada com esse erro, então a
+ * fatura aberta nunca recebia as transações. Data pura vira o meio-dia UTC dela;
+ * o que já foi gravado assim se cura na próxima leitura, sem perder o dia.
+ */
+const instanteDe = (v: string): string =>
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(v) ? v
+    : /^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00.000Z`
+      : new Date().toISOString();
+
 /** "Conta corrente, final 1111, Ana": o que a conexão diz desta conta, para a tela. */
 export function descricaoDaOrigem(o: OrigemDaConta): string {
   // cartão do MeuPluggy: o banco sozinho não separa dois cartões dele; o nome do produto separa, se não só repete o banco
@@ -219,8 +231,12 @@ export function ligar(
   let mudou = false;
   for (const { contaDoBanco, para } of escolhas) {
     const antiga = porConta.get(contaDoBanco);
-    if (antiga && mesmoDestino(antiga.para, para)) continue;
-    porConta.set(contaDoBanco, { contaDoBanco, para, desde: agora });
+    if (antiga && mesmoDestino(antiga.para, para)) {
+      const desde = instanteDe(antiga.desde);
+      if (desde !== antiga.desde) { porConta.set(contaDoBanco, { ...antiga, desde }); mudou = true; }
+      continue;
+    }
+    porConta.set(contaDoBanco, { contaDoBanco, para, desde: instanteDe(agora) });
     mudou = true;
   }
   return mudou ? { ...estado, doBanco: { ...estado.doBanco, ligacoes: [...porConta.values()] } } : estado;
@@ -234,6 +250,12 @@ export function ligar(
  */
 export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco, agora: string): EstadoOutliers {
   let atual = estado;
+  // Ligações já confirmadas com `desde` só-data (a automática antiga) se curam aqui:
+  // sem isso o plano segue inválido e o motor recusa cada transação do banco.
+  const ligacoes = atual.doBanco?.ligacoes ?? [];
+  if (ligacoes.some(l => instanteDe(l.desde) !== l.desde)) {
+    atual = { ...atual, doBanco: { ...atual.doBanco, ligacoes: ligacoes.map(l => ({ ...l, desde: instanteDe(l.desde) })) } };
+  }
   // Cartão ligado sem fechamento/vencimento recebe os dias da fatura mais recente
   // do banco: sem eles o mês-alvo erra e a fatura soma o ciclo errado.
   for (const f of [...bruto.faturas].sort((a,b)=>b.vencimento.localeCompare(a.vencimento))) {
