@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Suspense, lazy, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { MainLayout } from "./components/layout/MainLayout";
 import QuickAdd from "./components/outliers/QuickAdd";
 import { PortaDeEntrada } from "./components/outliers/PortaDeEntrada";
@@ -37,6 +37,7 @@ const BudgetsPage = lazy(() => import("./pages/BudgetsPage"));
 const FamiliaPage = lazy(() => import("./pages/FamiliaPage"));
 const ReuniaoPage = lazy(() => import("./pages/ReuniaoPage"));
 const ConfiguracoesPage = lazy(() => import("./pages/ConfiguracoesPage"));
+const PerfilPage = lazy(() => import("./pages/PerfilPage"));
 // AS REGRAS DO BANCO (Fase 4, T27) só existem onde pode haver banco: no build padrão o MODE vira
 // "production", o Rollup apaga o ramo e o pedaço da tela nem é gerado (o mesmo do `motorDoBanco`).
 const RegrasPage = import.meta.env.MODE === "production" ? null : lazy(() => import("./pages/RegrasPage"));
@@ -91,12 +92,13 @@ const App = ({ armazenamento, fonteDoBanco, daNuvem }: { armazenamento?: Armazen
               {/* PATRIMÔNIO (spec 31/07, item 1): "quanto a gente tem", ao lado do
                   "quanto vai sobrar" que a rota de cima já responde. */}
               <Route path="/patrimonio" element={<PatrimonioPage />} />
-              <Route path="/contas-cartoes" element={<ContasCartoesPage />} />
+              <Route path="/contas-cartoes" element={<Navigate to="/configuracoes" replace />} />
               <Route path="/parcelas" element={<ParcelasPage />} />
               <Route path="/metas" element={<MetasPage />} />
               <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/familia" element={<FamiliaPage />} />
               <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+              <Route path="/perfil" element={<PerfilPage />} />
               {RegrasPage && <Route path="/regras" element={<RegrasPage />} />}
             </Route>
             <Route path="/reuniao" element={<ReuniaoPage />} />

@@ -7,6 +7,9 @@ import { createContext, useContext } from "react";
  */
 export interface ContaDaNuvem {
   email: string | null;
+  /** Nome e foto que vêm do Google logado. */
+  nome?: string | null;
+  foto?: string | null;
   /** O `auth.uid()` do login: é o dono do plano na nuvem (ADR-0006). */
   id: string;
   sair: () => Promise<void>;

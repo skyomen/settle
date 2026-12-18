@@ -8,12 +8,11 @@
 
 import { ReactNode, Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle, CheckCircle2, Download, FileJson, FolderCheck, Landmark, Layers, LogOut,
-  LucideIcon, Palette, PlugZap, RotateCcw, ShieldCheck, SlidersHorizontal, Upload, UserRound,
+  AlertTriangle, CheckCircle2, CreditCard, Download, FileJson, FolderCheck, Landmark, Layers, LogOut,
+  LucideIcon, Palette, PlugZap, RotateCcw, ShieldCheck, Upload, UserRound, Wallet,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useOutliers } from "@/contexts/OutliersContext";
-import { HorizonteDoPlano } from "@/components/outliers/HorizonteDoPlano";
 import { IconChip } from "@/components/outliers/primitives";
 import { SeletorTema } from "@/components/outliers/SeletorTema";
 import GerenciadorCategorias from "@/components/outliers/GerenciadorCategorias";
@@ -28,10 +27,8 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AlertaDaCasa, DialogoDaCasa } from "@/components/outliers/DialogoDaCasa";
-import { Dialog, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import { baixarArquivo } from "@/lib/csv";
-import ImportarExtrato from "@/components/outliers/ImportarExtrato";
 import { useContaDaNuvem } from "@/components/nuvem/sessao";
 import { FolhaDeLigacao } from "@/components/inicio/FolhaDeLigacao";
 import { ligacaoValida } from "@/lib/doBanco";
@@ -420,9 +417,29 @@ function ResgateDaPonte() {
   );
 }
 
+const CartoesEmbutidos = lazy(() => import("@/pages/ContasCartoesPage"));
+
+/** As contas do plano, separadas dos cartões: o Pluggy alimenta, aqui só se confere. */
+function SecaoContasDoPlano() {
+  const { estado } = useOutliers();
+  if (estado.contas.length === 0) return null;
+  return (
+    <Secao titulo="Contas" desc="as contas ligadas ao seu plano" Icone={Wallet}>
+      <ul className="divide-y divide-border/70">
+        {estado.contas.map(c => (
+          <li key={c.id} className="flex items-center gap-3 py-2.5">
+            <Landmark size={16} className="shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0 flex-1 truncate txt-corpo font-medium">{c.nome}</span>
+            <span className="txt-secundario text-muted-foreground">{c.tipo === "investimento" ? "Investimento" : "Conta"}</span>
+          </li>
+        ))}
+      </ul>
+    </Secao>
+  );
+}
+
 export default function ConfiguracoesPage() {
-  const { estado, ehSeed, setConfig, importar, exportar, importarExtrato, modoLocal } = useOutliers();
-  const [extratoAberto, setExtratoAberto] = useState(false);
+  const { estado, ehSeed, setConfig, importar, exportar, modoLocal } = useOutliers();
   const { arquivo: arquivoDaCopia } = useBackup();
   const inputArquivo = useRef<HTMLInputElement>(null);
 
@@ -430,6 +447,12 @@ export default function ConfiguracoesPage() {
   const [importPendente, setImportPendente] = useState<ImportPendente | null>(null);
 
   const [nome, setNome] = useState(estado.config.nome ?? "");
+  // Horizonte padrão do Settle: rolante de 60 meses, sem configuração (decisão do Meykson).
+  useEffect(() => {
+    const h = estado.config.horizonte;
+    if (!h?.rolante || h.anos !== 5) setConfig({ horizonte: { rolante: true, anos: 5 } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [pixChave, setPixChave] = useState(estado.config.cobranca?.chave ?? "");
   const [pixNome, setPixNome] = useState(estado.config.cobranca?.nome ?? "");
   const [pixCidade, setPixCidade] = useState(estado.config.cobranca?.cidade ?? "");
@@ -529,6 +552,10 @@ export default function ConfiguracoesPage() {
       <SecaoDaConta />
       <SecaoDasConexoes />
       <SecaoContasDoBanco />
+      <SecaoContasDoPlano />
+      <Secao titulo="Cartões" desc="faturas, limites e ciclos dos seus cartões" Icone={CreditCard}>
+        <Suspense fallback={null}><CartoesEmbutidos embutida /></Suspense>
+      </Secao>
 
       {ehSeed && (
         <div className="flex items-start gap-2.5 surface px-4 py-3 txt-corpo leading-relaxed">
@@ -539,17 +566,6 @@ export default function ConfiguracoesPage() {
           </span>
         </div>
       )}
-
-      <Secao titulo="Extratos bancários" desc="traga movimentos de um OFX ou CSV, confira a classificação e vincule o que já está registrado" Icone={Upload}>
-        <Button size="sm" variant="secondary" className="rounded-full" onClick={() => setExtratoAberto(true)}>Abrir importador</Button>
-      </Secao>
-      <Dialog open={extratoAberto} onOpenChange={setExtratoAberto}>
-        <DialogoDaCasa marca="extratos" tamanho="panoramico">
-          <DialogTitle className="sr-only">Importar extrato bancário</DialogTitle>
-          <DialogDescription className="sr-only">Leia o arquivo, revise os movimentos e confirme a importação.</DialogDescription>
-          <ImportarExtrato estado={estado} aoAplicar={importarExtrato} />
-        </DialogoDaCasa>
-      </Dialog>
 
       {/* GRADE 2x2 DE VERDADE (spec 08/08), e é o que faz os cards baterem.
           Antes eram duas COLUNAS de conteúdo desigual: a esquerda com um card e a direita
@@ -632,9 +648,9 @@ export default function ConfiguracoesPage() {
           </Secao>
 
           <Secao
-            titulo="Regras do plano"
-            desc="mudanças valem na hora e recalculam todas as telas"
-            Icone={SlidersHorizontal}
+            titulo="Seu plano"
+            desc="o nome do plano e a cobrança da família"
+            Icone={Wallet}
           >
             <div className="grid gap-3.5">
               {/* NOME DO PLANO (onda DD-F): o onboarding da DD-C pergunta isso na
@@ -723,7 +739,6 @@ export default function ConfiguracoesPage() {
                   criar os budgets na migração do arquivo antigo e, depois disso, editá-los
                   não fazia efeito nenhum. Um teto, um lugar: a tela de Budgets. */}
 
-              <HorizonteDoPlano />
             </div>
           </Secao>
 
@@ -732,15 +747,7 @@ export default function ConfiguracoesPage() {
             que completa o 2x2 em vez de deixar um buraco na quarta célula. */}
         {/* O TEXTO DA NUVEM SÓ NASCE NO BUILD `--mode nuvem`: no padrão o MODE vira
             "production" e o Rollup apaga este ramo, como o da raiz em main.tsx (14/12). */}
-        {import.meta.env.MODE === "nuvem" && !modoLocal ? (
-          <Secao
-            titulo="Salvo na nuvem"
-            desc="O plano é salvo sozinho na sua conta a cada mudança, com o histórico das versões anteriores, e abre em qualquer aparelho em que você entrar. Para ter um arquivo na mão, use o Exportar."
-            Icone={ShieldCheck}
-            cor="hsl(var(--positive))"
-            tamanhoIcone={40}
-          />
-        ) : (
+        {modoLocal && (
           <Secao
             titulo="100% no seu navegador"
             desc="Seus dados ficam só neste navegador; nada é enviado para servidor nenhum. Limpar os dados do site apaga o plano, então mantenha o backup em dia aqui em cima."
@@ -765,7 +772,7 @@ export default function ConfiguracoesPage() {
       <div className="grid gap-3">
         <Secao
           titulo="Categorias"
-          desc="categorias agrupam; subcategorias são o que cada lançamento grava"
+          desc="toque numa categoria para ver e editar as subcategorias dela"
           Icone={Layers}
         >
           <GerenciadorCategorias />

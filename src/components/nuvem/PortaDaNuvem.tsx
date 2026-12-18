@@ -30,7 +30,7 @@ export function PortaDaNuvem({ auth, children }: { auth: AuthDaNuvem; children: 
     const { data } = auth.onAuthStateChange((_evento, s) => {
       // null com a sessão ainda guardada é falta de rede, e o app fica; a biblioteca só a
       // apaga no Sair ou quando o servidor recusa a renovação, e aí a entrada volta
-      setConta(s ? { email: s.user.email ?? null, id: s.user.id } : lerContaGuardada());
+      setConta(s ? { email: s.user.email ?? null, id: s.user.id, nome: s.user.user_metadata?.full_name ?? s.user.user_metadata?.name ?? null, foto: s.user.user_metadata?.avatar_url ?? s.user.user_metadata?.picture ?? null } : lerContaGuardada());
       setTrocando(false);
     });
     // o erro da volta do Google (cancelou, código vencido) só sai daqui: a sessão não o carrega

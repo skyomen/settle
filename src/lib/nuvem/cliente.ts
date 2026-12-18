@@ -36,11 +36,11 @@ export function criarClienteDaNuvem({ url, chave }: ConfigDaNuvem) {
  * Não é tranca: o plano local abre do mesmo jeito para quem tem este navegador, e o que
  * mora na nuvem só responde a um token que o servidor confere.
  */
-export function lerContaGuardada(): { email: string | null; id: string } | null {
+export function lerContaGuardada(): { email: string | null; id: string; nome: string | null; foto: string | null } | null {
   try {
     const sessao = JSON.parse(localStorage.getItem(CHAVE_DA_SESSAO) ?? "null");
     // sem o id não há de quem ser o plano: a sessão não serve para abrir nada
-    return sessao?.refresh_token && sessao.user?.id ? { email: sessao.user.email ?? null, id: sessao.user.id } : null;
+    return sessao?.refresh_token && sessao.user?.id ? { email: sessao.user.email ?? null, id: sessao.user.id, nome: sessao.user.user_metadata?.full_name ?? sessao.user.user_metadata?.name ?? null, foto: sessao.user.user_metadata?.avatar_url ?? sessao.user.user_metadata?.picture ?? null } : null;
   } catch {
     return null;
   }

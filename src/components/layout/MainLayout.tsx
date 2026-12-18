@@ -3,8 +3,8 @@
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  Home, Telescope, CreditCard, Repeat2, Landmark, ListOrdered, Target, PiggyBank, Users,
-  Presentation, Settings, PanelLeftClose, PanelLeftOpen, ShieldAlert, X, Menu, LucideIcon, Plus,
+  Home, Telescope, Repeat2, Landmark, ListOrdered, Target, PiggyBank, Users,
+  Presentation, Settings, PanelLeftClose, PanelLeftOpen, ShieldAlert, X, Menu, LucideIcon, Plus, UserRound,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { abrirLancamento } from "@/components/outliers/QuickAdd";
@@ -42,7 +42,6 @@ const ATOS: { rotulo: string; itens: ItemNav[] }[] = [
       // vizinho do fluxo de propósito: um responde "quanto vai sobrar" e o outro
       // "quanto a gente tem", e é a mesma pergunta em dois tempos.
       { para: "/patrimonio", rotulo: "Patrimônio", Icone: Landmark },
-      { para: "/contas-cartoes", rotulo: "Cartões & Faturas", Icone: CreditCard },
       { para: "/parcelas", rotulo: "Parcelas", Icone: Repeat2 },
       { para: "/budgets", rotulo: "Budgets", Icone: PiggyBank },
       { para: "/familia", rotulo: "Família", Icone: Users },
@@ -58,13 +57,14 @@ const ATOS: { rotulo: string; itens: ItemNav[] }[] = [
 ];
 
 const RODAPE_NAV: ItemNav[] = [
+  { para: "/perfil", rotulo: "Perfil", Icone: UserRound },
   { para: "/configuracoes", rotulo: "Configurações", Icone: Settings },
 ];
 
-const TODOS = ATOS.flatMap(a => a.itens);
+const TODOS = [...ATOS.flatMap(a => a.itens), ...RODAPE_NAV];
 // Os atalhos continuam à mão; o menu adicional preserva acesso às onze telas
 // quando a sidebar desaparece no celular e no tablet (VIS-001).
-const MOBILE = ["/", "/fluxo-caixa", "/contas-cartoes", "/parcelas", "/metas"]
+const MOBILE = ["/", "/fluxo-caixa", "/parcelas", "/metas", "/perfil"]
   .map(rota => TODOS.find(i => i.para === rota)!);
 // NO CELULAR (Fase 1b, 11/12) a barra vira a de um app de banco: Início, Lançamentos, o
 // "+" no meio, Budgets e Mais. Lançamentos sai de trás do "Mais" (era o achado P0 da

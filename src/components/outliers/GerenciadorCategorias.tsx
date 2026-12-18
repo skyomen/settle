@@ -183,7 +183,7 @@ function CardGrupo({ item, estado, buscando, subNova, setSubNova, mostrarAdd, ao
   return (
     <section
       aria-labelledby={`grupo-cat-${grupo.id}`}
-      className="surface overflow-hidden"
+      className="surface overflow-hidden rounded-2xl"
     >
       <header
         className="flex flex-wrap items-center gap-3 border-b border-border/60 px-3.5 py-3"
@@ -466,7 +466,7 @@ export default function GerenciadorCategorias() {
         </div>
       </div>
 
-      <div className="scrollbar-thin max-h-[min(560px,62vh)] overflow-y-auto pr-0.5">
+      <div className="scrollbar-thin max-h-[min(640px,70vh)] overflow-y-auto pr-0.5">
         {gruposVisiveis.length === 0 ? (
           <div className="surface px-4 py-10 text-center">
             <p className="txt-corpo font-medium text-foreground">Nenhum resultado</p>

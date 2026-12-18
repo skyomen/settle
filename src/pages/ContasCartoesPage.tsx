@@ -382,7 +382,7 @@ interface FaturaDoMes {
   tick?: Tick;
 }
 
-export default function ContasCartoesPage() {
+export default function ContasCartoesPage({ embutida = false }: { embutida?: boolean }) {
   const { estado, mesSel, upsertCartao, setContaDoCartao, tickar, destickar, doBanco } = useOutliers();
   const bruto = doBanco?.bruto;
   // o selo "manual": o cartão que nenhum banco conectado alimenta (T34)
@@ -782,7 +782,7 @@ export default function ContasCartoesPage() {
           )}
         />
       ) : (<>
-      <div>
+      {!embutida && (<div>
         <p className="eyebrow mb-1">Acompanhar</p>
         <TelaHeader
           titulo="Cartões & Faturas"
@@ -801,8 +801,13 @@ export default function ContasCartoesPage() {
             </div>
           }
         />
-      </div>
+      </div>)}
 
+      {embutida && (
+        <div className="flex justify-end">
+          <Button size="sm" onClick={abrirNovo}><Plus size={16} aria-hidden /> Cartão</Button>
+        </div>
+      )}
       <div className="grid gap-3 md:grid-cols-3">
         <StatCard rotulo="Total em faturas do mês" valor={<NumeroQueConta valor={totalFaturas} formatar={fmtBRLcent} />}
           Icone={CreditCard} corIcone="hsl(var(--primary))"
