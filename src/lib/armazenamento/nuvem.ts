@@ -182,7 +182,7 @@ export class ArmazenamentoNuvem implements Armazenamento {
     if (error) return null;
     if (!data) return { tipo: "vazio" };
     const v = validar(data.estado);
-    return v.ok ? { tipo: "plano", estado: v.estado!, revisao: Number(data.revisao) } : { tipo: "ilegivel", motivo: v.erro! };
+    return v.ok ? { tipo: "plano", estado: v.estado!, revisao: Number(data.revisao) } : { tipo: "ilegivel", motivo: v.erro!, revisao: Number(data.revisao) };
   }
 
   /** A cópia que não abre é como cópia nenhuma: a nuvem tem o plano, e a próxima leitura a refaz. */

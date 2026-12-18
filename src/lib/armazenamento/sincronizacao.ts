@@ -69,6 +69,9 @@ export class Sincronizacao {
    * aba que fechou, e sem elas não há o que reaplicar num conflito.
    */
   abriu(c: Carregado): void {
+    // plano ilegível na nuvem: parte da revisão dele, senão toda gravação conflita para
+    // sempre e o banco conectado nunca entra; o histórico guarda o ilegível ao salvar
+    if (c.tipo === "ilegivel" && c.revisao !== undefined) { this.revisaoConfirmada = c.revisao; return; }
     if (c.tipo !== "plano") return;
     this.revisaoConfirmada = c.revisao;
     if (!c.pendente) return;

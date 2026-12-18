@@ -241,7 +241,8 @@ export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco
       continue;
     }
     const { conta, banco, titular } = p.origem;
-    const base = (banco || conta.nome || "Banco").trim();
+    // MeuPluggy é o conector, não o banco: o nome do produto é quem separa
+    const base = ((banco && !/^meupluggy$/i.test(banco.trim()) ? banco : conta.nome) || banco || "Banco").trim();
     if (conta.tipo === "cartao") {
       let nome = base;
       if (atual.cartoes.some(c => c.nome === nome)) nome = `${base}${conta.final ? ` ··${conta.final}` : titular ? ` ${titular}` : ""}`;

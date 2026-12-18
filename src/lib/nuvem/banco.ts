@@ -13,6 +13,39 @@ const PAGINA = 1000;
 
 type Consulta = ReturnType<ReturnType<ClienteDoBanco["from"]>["select"]>;
 
+type Linha = Record<string, unknown>;
+const texto = (v: unknown) => (typeof v === "string" ? v : "");
+const numero = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : null);
+
+/**
+ * As funções publicadas já divergiram do código uma vez: o bruto pode vir com o
+ * vocabulário cru da Pluggy (CREDIT/BANK, DEBIT/CREDIT) em vez do das tabelas.
+ * Normaliza aqui, na porta, para o motor nunca receber tipo desconhecido e
+ * descartar cartão/conta em silêncio.
+ */
+function normalizar(bruto: Record<string, unknown[]>): BrutoDoBanco {
+  const contas = (bruto.contas as Linha[]).map(c => ({
+    ...c,
+    tipo: c.tipo === "cartao" || c.tipo === "CREDIT" ? "cartao"
+      : c.tipo === "investimento" || c.tipo === "INVESTMENT" ? "investimento" : "conta",
+    nome: texto(c.nome) || texto(c.name) || "Conta",
+    final: texto(c.final) || null,
+    moeda: texto(c.moeda) || texto(c.currency) || "BRL",
+    limite: numero(c.limite ?? c.limit),
+  }));
+  const itens = (bruto.itens as Linha[]).map(i => ({
+    ...i,
+    banco: texto(i.banco) || texto(i.connector_name) || texto(i.nome) || "Banco",
+    situacao: texto(i.situacao) || texto(i.status),
+  }));
+  const transacoes = (bruto.transacoes as Linha[]).map(t => ({
+    ...t,
+    direcao: t.direcao === "entrada" || t.direcao === "CREDIT" ? "entrada" : "saida",
+    valor: Math.abs(numero(t.valor) ?? 0),
+  }));
+  return { ...bruto, contas, itens, transacoes } as unknown as BrutoDoBanco;
+}
+
 export class BancoDaNuvem implements FonteDoBanco {
   constructor(private readonly cliente: ClienteDoBanco) {}
 
@@ -25,7 +58,7 @@ export class BancoDaNuvem implements FonteDoBanco {
       this.tudo("pluggy_transacoes", ["id"], q => q.or(`data.gte.${transacoesDesde},criado_pluggy.gte.${recentesDesde}`)),
       this.tudo("pluggy_faturas", ["id"]),
     ]);
-    return { titulares, itens, contas, saldos, transacoes, faturas } as BrutoDoBanco;
+    return normalizar({ titulares, itens, contas, saldos, transacoes, faturas });
   }
 
   /**

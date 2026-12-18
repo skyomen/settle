@@ -15,7 +15,7 @@ export type Carregado =
   // navegador limpo, ou login sem plano na nuvem
   | { tipo: "vazio" }
   // havia algo e não deu para ler: NUNCA apaga o que estava lá
-  | { tipo: "ilegivel"; motivo: string };
+  | { tipo: "ilegivel"; motivo: string; revisao?: Revisao };
 
 /**
  * A resposta de uma gravação. `salvar` nunca lança: a falha volta como `erro`. `incerta`: a
