@@ -50,7 +50,7 @@ function SecaoPixFamilia() {
   }, [estado.config.cobranca]);
   const gravar = () => setConfig({ cobranca: { chave: chave.trim(), nome: nome.trim(), cidade: cidade.trim() } });
   return (
-    <Secao titulo="Pix da família" desc="entra no relatório de cobrança para o familiar pagar sem digitar nada" Icone={Wallet}>
+    <Secao titulo="Pix da família" Icone={Wallet}>
       <div className="grid gap-2.5 sm:grid-cols-2">
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="cfg-pix-chave" className="txt-micro text-muted-foreground">Chave Pix</Label>
@@ -156,7 +156,7 @@ function SecaoContas() {
   const bancoDe = (itemId: string) => bruto?.itens.find(i => i.item_id === itemId)?.banco;
   if (doPluggy.length === 0 && manuais.length === 0) return null;
   return (
-    <Secao titulo="Contas" Icone={Landmark} desc="suas contas, com o que o Open Finance traz de cada banco">
+    <Secao titulo="Contas" Icone={Landmark}>
       <ul className="divide-y divide-border/70">
         {doPluggy.map(c => {
           const saldo = saldoDe(c.id);
@@ -167,7 +167,7 @@ function SecaoContas() {
                 <span className="block truncate txt-corpo font-medium">{c.nome}{c.final ? ` ··${c.final}` : ""}</span>
                 <span className="block txt-secundario text-muted-foreground">
                   {[bancoDe(c.item_id), c.tipo === "investimento" ? "Investimento" : "Conta",
-                    ligadasA.has(c.id) ? "ligada ao plano" : "ainda não ligada"].filter(Boolean).join(" · ")}
+                    ""].filter(Boolean).join(" · ")}
                 </span>
               </span>
               {saldo !== undefined && <span className="nums txt-corpo font-semibold">{textoDeMoeda(saldo)}</span>}
@@ -594,7 +594,7 @@ export default function ConfiguracoesPage() {
       <SecaoDasConexoes />
       <SecaoContas />
       <BotaoAdicionar />
-      <div id="cfg-cartoes" className="scroll-mt-24"><Secao titulo="Cartões" desc="faturas, limites e ciclos dos seus cartões" Icone={CreditCard}>
+      <div id="cfg-cartoes" className="scroll-mt-24"><Secao titulo="Cartões" Icone={CreditCard}>
         <Suspense fallback={null}><CartoesEmbutidos embutida /></Suspense>
       </Secao></div>
       <SecaoPixFamilia />
@@ -617,7 +617,7 @@ export default function ConfiguracoesPage() {
           esquerda. Agora os quatro são IRMÃOS na mesma grade: mesma largura por serem
           colunas iguais, e mesma altura por linha porque o grid estica os irmãos. */}
       <div className="grid gap-3 lg:grid-cols-2">
-        <Secao titulo="Importar JSON" desc="traga o arquivo que você já usava: o app passa a considerar os valores dele" Icone={FileJson} className="self-start">
+        <Secao titulo="Arquivo" Icone={FileJson} className="self-start">
           <input ref={inputArquivo} type="file" accept=".json,application/json" className="hidden"
             onChange={(e) => { const a = e.target.files?.[0]; if (a) lerArquivo(a); e.target.value = ""; }} />
           <Button size="sm" className={BOTAO_GRADIENTE} onClick={() => inputArquivo.current?.click()}>
@@ -628,11 +628,12 @@ export default function ConfiguracoesPage() {
               {status.msg}
             </p>
           )}
+          <BlocoBackup />
         </Secao>
 
           <Secao
             titulo="Tema"
-            desc="escolha a cor da casa: ela repinta os números, os ícones e os destaques do app inteiro"
+           
             Icone={Palette}
           >
             <SeletorTema />
@@ -673,7 +674,7 @@ export default function ConfiguracoesPage() {
       <div className="grid gap-3">
         <Secao
           titulo="Categorias"
-          desc="toque numa categoria para ver e editar as subcategorias dela"
+         
           Icone={Layers}
         >
           <GerenciadorCategorias />

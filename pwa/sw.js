@@ -18,7 +18,7 @@ const CASCA = __CASCA__;
 const NOME = `outliers-casca-${VERSAO}`;
 
 self.addEventListener("install", (evento) => {
-  evento.waitUntil(caches.open(NOME).then((cache) => cache.addAll(CASCA)));
+  evento.waitUntil(caches.open(NOME).then((cache) => cache.addAll(CASCA)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (evento) => {

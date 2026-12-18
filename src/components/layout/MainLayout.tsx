@@ -140,33 +140,6 @@ function ItemSidebar({ item, colapsada, aoNavegar }: {
 }
 
 /**
- * Aviso discreto de backup velho (spec §5): uma linha fina acima da regua, com o
- * caminho para resolver. Fecha na sessao; volta no proximo carregamento enquanto
- * o backup continuar vencido.
- */
-function AvisoBackup({ dias }: { dias: number }) {
-  const [aberto, setAberto] = useState(true);
-  if (!aberto) return null;
-  return (
-    <div role="status"
-      className="mt-3 flex items-center gap-2 rounded-xl px-3 py-2 txt-corpo hairline"
-      style={{ background: "hsl(var(--warning) / .10)", borderColor: "hsl(var(--warning) / .35)" }}>
-      <ShieldAlert size={15} className="shrink-0 text-warn" aria-hidden />
-      <span className="min-w-0 text-muted-foreground">
-        <b className="text-foreground">Último backup há {dias} dias.</b>{" "}
-        <NavLink to="/configuracoes" className="underline underline-offset-2 hover:text-foreground">
-          Guardar uma cópia agora
-        </NavLink>
-      </span>
-      <button type="button" aria-label="Dispensar o aviso de backup" onClick={() => setAberto(false)}
-        className="ml-auto shrink-0 rounded-md p-1 text-muted-foreground hover:text-foreground">
-        <X size={14} aria-hidden />
-      </button>
-    </div>
-  );
-}
-
-/**
  * As iniciais do nome do plano, no maximo duas: "Casa" vira C, "Casa da Praia" vira CP.
  * Conectivo nao vira letra, senao "Casa da Praia" viraria CD. Devolve vazio quando nao
  * sobra nenhuma letra, e ai o rodape simplesmente nao desenha o disco.
@@ -249,11 +222,11 @@ export function MainLayout() {
     return () => document.removeEventListener("click", guardar, true);
   }, [celular]);
   // uma instancia so dirige a gravacao automatica do backup no app inteiro
-  const { vencido, dias, erro: erroArquivo, backupAgora, ocupado } = useBackup({ dirigir: true });
+  useBackup({ dirigir: true });
   // O NOME DO PLANO E DADO, NAO CONSTANTE (onda DD-F): o rodape trazia o nome do casal
   // fixo em todas as paginas do app. Agora ele le o que o dono escreveu no onboarding
   // ou em Configuracoes; sem nome, nao inventa nenhum e mostra so a linha da privacidade.
-  const { estado, erroPersistencia, tentarSalvarLocal, exportar, mesSel } = useOutliers();
+  const { mesSel } = useOutliers();
   // A TROCA DE MÊS RESPIRA (Fase 1b): trocar o mês rola uma transição, e tudo respira e
   // flui ligando uma coisa à outra. O mês não remonta a tela (o `key={mesSel}` saiu de propósito, ver o `main` abaixo): os
   // números contam e a lava desliza do valor antigo ao novo sozinhos. Aqui só se marca a
@@ -272,15 +245,6 @@ export function MainLayout() {
     const zona = [...main.querySelectorAll<HTMLElement>("section[aria-label]")].find(s => s.getAttribute("aria-label") === a.rotulo);
     if (zona) window.scrollBy(0, zona.getBoundingClientRect().top - a.topo);
   }, [mesSel, celular]);
-  const [erroCopia, setErroCopia] = useState("");
-  const guardarCopia = () => {
-    try {
-      baixarBackup(exportar());
-      setErroCopia("");
-    } catch {
-      setErroCopia("Não foi possível baixar a cópia. Tente novamente mantendo esta página aberta.");
-    }
-  };
   const contaGoogle = useContaDaNuvem();
   const nomeDoPlano = (contaGoogle?.nome ?? "").trim();
   const fotoGoogle = fotoGuardada() || contaGoogle?.foto || null;
@@ -377,21 +341,6 @@ export function MainLayout() {
           por breakpoint (16/20/24px) e SEM teto de largura; a coluna vira flex para a
           pagina de Lancamentos preencher tambem a ALTURA util da janela (flex-1). */}
       <div data-faixa-lancamento className="flex min-w-0 flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-36 md:pr-[max(4rem,env(safe-area-inset-right))] md:pl-[max(1.25rem,env(safe-area-inset-left))] xl:pl-6 lg:pr-[104px] lg:pb-28">
-        {(erroPersistencia || erroArquivo || erroCopia) && (
-          <div role="alert" className="mt-3 space-y-2 rounded-xl border border-warning/40 bg-warning/10 p-3 txt-corpo">
-            <p className="font-semibold">Suas alterações precisam de uma cópia segura</p>
-            <p>O plano continua aberto com suas alterações. Mantenha esta página aberta até conseguir salvar ou baixar uma cópia.</p>
-            {erroPersistencia && <p>{erroPersistencia}</p>}
-            {erroArquivo && <p>{erroArquivo}</p>}
-            {erroCopia && <p>{erroCopia}</p>}
-            <div className="flex flex-wrap gap-2">
-              {erroPersistencia && <Button size="sm" variant="outline" onClick={tentarSalvarLocal}>Tentar salvar novamente</Button>}
-              {erroArquivo && <Button size="sm" variant="outline" disabled={ocupado} onClick={() => void backupAgora()}>Tentar gravar o arquivo novamente</Button>}
-              <Button size="sm" variant="outline" onClick={guardarCopia}>Baixar cópia JSON</Button>
-            </div>
-          </div>
-        )}
-        {vencido && <AvisoBackup dias={dias} />}
         <AvisoHorizonteFixo />
         {/* A barra de meses só aparece onde o mês filtra o conteúdo (pedido do Meykson):
             fora de Configurações, Perfil e afins. */}

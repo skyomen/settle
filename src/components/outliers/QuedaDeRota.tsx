@@ -53,8 +53,13 @@ export class LimiteDeRota extends Component<Props, State> {
   }
 
   componentDidCatch(erro: Error, info: ErrorInfo) {
-    // fica no console para quem for investigar; a tela já contou o que dava para contar
     console.error("A rota caiu:", erro, info.componentStack);
+    // Versão nova no ar: atualiza sozinho uma vez e volta para a mesma rota.
+    const chave = "settle-recarregou-rota";
+    if (!sessionStorage.getItem(chave)) {
+      sessionStorage.setItem(chave, location.pathname);
+      navigator.serviceWorker?.getRegistration().then(r => r?.update()).finally(() => location.reload());
+    }
   }
 
   componentDidUpdate(anterior: Props) {
