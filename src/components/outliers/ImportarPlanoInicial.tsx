@@ -9,11 +9,11 @@ import { useRef, useState } from "react";
 import { FileUp } from "lucide-react";
 import { useOutliers } from "@/contexts/OutliersContext";
 import { LogoOutliers } from "@/components/outliers/LogoOutliers";
-import Onboarding from "@/components/outliers/Onboarding";
+import Onboarding, { PLANO_SEM_NOME } from "@/components/outliers/Onboarding";
 import { toast } from "@/components/ui/sonner";
 
 export default function ImportarPlanoInicial() {
-  const { importar } = useOutliers();
+  const { importar, iniciarPlano } = useOutliers();
   const [erro, setErro] = useState<string | null>(null);
   const [lendo, setLendo] = useState(false);
   const [montarNovo, setMontarNovo] = useState(false);
@@ -102,6 +102,19 @@ export default function ImportarPlanoInicial() {
           </div>
         </div>
 
+        <button
+          type="button"
+          onClick={() => {
+            const d = new Date();
+            iniciarPlano({ nome: PLANO_SEM_NOME, saldoInicial: 0, mesZero: { ano: d.getFullYear(), mes: d.getMonth() + 1 }, totalMeses: 60 });
+          }}
+          className="w-full rounded-full border border-border bg-background px-5 py-3 txt-corpo font-semibold text-foreground transition-transform hover:scale-[1.01] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Ir direto para a home
+        </button>
+        <p className="px-1 txt-corpo text-muted-foreground">
+          Sem importar e sem conectar bancos agora: dá para fazer os dois depois, nas Configurações.
+        </p>
         <button
           type="button"
           onClick={() => setMontarNovo(true)}

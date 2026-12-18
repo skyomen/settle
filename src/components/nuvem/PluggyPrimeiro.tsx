@@ -160,8 +160,9 @@ function Pedido({ aoFechar }: { aoFechar: (agoraNao: boolean) => void }) {
                 <button type="button" onClick={() => { setFalta(null); setEtapa("inicio"); }} className={DISCRETO}>Voltar</button>
               </>
             )}
-            <button type="button" onClick={() => aoFechar(!feito)} className={DISCRETO}>
-              {feito ? "Continuar para o app" : "Agora não"}
+            <button type="button" onClick={() => aoFechar(!feito)}
+              className="inline-flex h-[52px] w-full items-center justify-center rounded-full border border-border bg-background px-6 text-[15px] font-semibold text-foreground transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {feito ? "Continuar para o app" : "Ir direto para a home"}
             </button>
           </div>
           <p className="mt-2 text-center txt-secundario text-muted-foreground md:txt-corpo">
