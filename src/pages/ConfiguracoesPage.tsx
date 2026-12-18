@@ -484,11 +484,13 @@ export default function ConfiguracoesPage() {
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [importPendente, setImportPendente] = useState<ImportPendente | null>(null);
 
-  const [nome, setNome] = useState(estado.config.nome ?? "");
+  const [nome, setNome] = useState(/^teste$/i.test((estado.config.nome ?? "").trim()) ? "" : estado.config.nome ?? "");
   // Horizonte padrão do Settle: rolante de 60 meses, sem configuração (decisão do Meykson).
   useEffect(() => {
     const h = estado.config.horizonte;
     if (!h?.rolante || h.anos !== 5) setConfig({ horizonte: { rolante: true, anos: 5 } });
+    // nome de teste do cadastro inicial não é nome do plano: limpa de vez
+    if (/^teste$/i.test((estado.config.nome ?? "").trim())) setConfig({ nome: "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [pixChave, setPixChave] = useState(estado.config.cobranca?.chave ?? "");
@@ -509,7 +511,7 @@ export default function ConfiguracoesPage() {
   // que passou a valer, senão o nome do plano antigo ficaria pendurado ali esperando um
   // blur para ser gravado por cima do novo
   useEffect(() => {
-    setNome(estado.config.nome ?? "");
+    setNome(/^teste$/i.test((estado.config.nome ?? "").trim()) ? "" : estado.config.nome ?? "");
   }, [estado.config.nome]);
 
   // mesma razão do nome logo acima: importar um JSON troca o plano por baixo da tela, e a
@@ -582,7 +584,7 @@ export default function ConfiguracoesPage() {
           <LogoOutliers curta alturaClasse="h-8" className="opacity-90" />
         </div>
         <p className="mt-0.5 txt-corpo text-muted-foreground">
-          o arquivo do seu plano, a cara do app e as palavras que você usa para organizar tudo
+          contas, cartões, tema e categorias
         </p>
       </div>
 

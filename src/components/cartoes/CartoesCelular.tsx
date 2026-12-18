@@ -90,7 +90,7 @@ export interface BoardDoCiclo {
   diaHoje: number | null;
 }
 
-export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, cabecalhoExtra }: {
+export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, cabecalhoExtra, embutida }: {
   resumo: ResumoCartoes;
   cartoes: ItemCartao[];
   board: BoardDoCiclo;
@@ -98,11 +98,12 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
   ordem: ReactNode;
   aoNovo?: () => void;
   cabecalhoExtra?: ReactNode;
+  embutida?: boolean;
 }) {
   return (
     <div className="pb-2">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-[24px] font-semibold tracking-tight">Cartões</h1>
+        {!embutida && <h1 className="text-[24px] font-semibold tracking-tight">Cartões</h1>}
         <div className="flex items-center gap-1">
           {cabecalhoExtra}
           <BotaoOlho />

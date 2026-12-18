@@ -68,7 +68,9 @@ function texto(corpo: Record<string, unknown>, campo: string): string {
 }
 
 function conexao(corpo: Record<string, unknown>): Conexao {
-  return { connectToken: texto(corpo, "connectToken"), ...(typeof corpo.conectorId === "number" ? { conectorId: corpo.conectorId } : {}) };
+  const token = typeof corpo.connectToken === "string" ? corpo.connectToken : texto(corpo, "accessToken");
+  const conector = typeof corpo.conectorId === "number" ? corpo.conectorId : corpo.connectorId;
+  return { connectToken: token, ...(typeof conector === "number" ? { conectorId: conector } : {}) };
 }
 
 export function criarServicoDoLink({ url, chave }: ConfigDaNuvem, buscar: typeof fetch = fetch): ServicoDoLink {

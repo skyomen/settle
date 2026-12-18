@@ -115,6 +115,7 @@ const TETO = "Esta conta já tem duas pessoas com bancos conectados, o máximo."
 /** o código de cada recusa da pluggy-conectar (e do Postgres, na RPC), na frase que a tela mostra */
 const FRASES: Record<string, string> = {
   "sem-login": SEM_LOGIN,
+  "sessão inválida": SEM_LOGIN,
   "teto-de-titulares": TETO,
   "23514": TETO,
   "item-de-outro-dono": "Este banco não está nesta conta.",
@@ -187,7 +188,9 @@ export function criarServicoDeConexoes(
     },
     async pedirConexao(alvo) {
       const corpo = await pedir(funcao, { acao: "token", ...alvo });
-      return { connectToken: texto(corpo, "connectToken"), ...(typeof corpo.conectorId === "number" ? { conectorId: corpo.conectorId } : {}) };
+      const token = typeof corpo.connectToken === "string" ? corpo.connectToken : texto(corpo, "accessToken");
+      const conector = typeof corpo.conectorId === "number" ? corpo.conectorId : corpo.connectorId;
+      return { connectToken: token, ...(typeof conector === "number" ? { conectorId: conector } : {}) };
     },
     async registrarItem(titular, itemId) {
       // o 403 e o 404 do registro falam do item (de outro titular, inexistente): repetir não muda

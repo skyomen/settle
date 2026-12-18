@@ -103,8 +103,8 @@ export default function ConexoesDaConfig() {
           e as barrinhas verdes das conexões usadas. */}
       <div className="flex items-center gap-3.5 rounded-2xl hairline px-4 py-3.5 animate-in fade-in slide-in-from-bottom-2 duration-500"
         style={{ background: "hsl(var(--secondary) / .35)" }}>
-        <span className="grid h-12 w-[66px] shrink-0 place-items-center rounded-[15px] bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]">
-          <OpenFinanceLogo height={22} />
+        <span className="grid h-12 w-[118px] shrink-0 place-items-center overflow-hidden rounded-[15px] bg-white px-2 shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]">
+          <OpenFinanceLogo height={17} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2.5">

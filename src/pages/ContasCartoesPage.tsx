@@ -747,7 +747,7 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
   return (
     <div className="space-y-4">
       {celular ? (
-        <CartoesCelular
+        <CartoesCelular embutida={embutida}
           resumo={{
             rotulo: `Faturas de ${mesLongo(estado, mesSel)}`,
             total: totalFaturas, totalTexto: fmtBRLcent(totalFaturas),
@@ -803,11 +803,6 @@ export default function ContasCartoesPage({ embutida = false }: { embutida?: boo
         />
       </div>)}
 
-      {embutida && (
-        <div className="flex justify-end">
-          <Button size="sm" onClick={abrirNovo}><Plus size={16} aria-hidden /> Cartão</Button>
-        </div>
-      )}
       <div className="grid gap-3 md:grid-cols-3">
         <StatCard rotulo="Total em faturas do mês" valor={<NumeroQueConta valor={totalFaturas} formatar={fmtBRLcent} />}
           Icone={CreditCard} corIcone="hsl(var(--primary))"
