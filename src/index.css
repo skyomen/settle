@@ -1,0 +1,1990 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .text-primary { color: hsl(var(--primary-ink)); }
+  .text-primary\/90 { color: hsl(var(--primary-ink) / .9); }
+  .faixa-grafico:focus-visible {
+    outline: none;
+    stroke: hsl(var(--primary-ink));
+    stroke-width: 2;
+  }
+}
+
+/* ============================================================
+   Settle, design system: petróleo, menta e creme.
+   Quatro temas, os três do Settle de antes mais um claro:
+   - Suave (padrão): degradê petróleo #25889f -> #0a1c24, superfícies
+     claras translúcidas por cima, menta nos destaques.
+   - Escuro: o mesmo degradê fechado (#123c47 -> #030c10), superfícies
+     mais discretas.
+   - Vibrante: degradê vivo (#31a3c2 -> #0a242f), superfícies mais claras.
+   - Claro: papel e creme, petróleo nos destaques, menta fechada no ponto.
+   Papéis de cor separados (nunca se misturam):
+   - Identidade  = petróleo/menta, bancos, caixinhas (nunca sinaliza dinheiro)
+   - Status      = ok / atenção / estourou (warning + accent2)
+   - Natureza    = recorrente / parcelado / pontual (friso à esquerda)
+   - Dinheiro    = positive (entra) / negative (sai), papéis reservados
+   Nunca usar hex solto em componente: sempre tokens (exceção: --bank-*).
+   ============================================================ */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    /* Superfícies do tema Suave (petróleo do degradê #25889f -> #0a1c24) */
+    --background: 195 75% 16%;
+    --foreground: 0 0% 100%;           /* creme #F4F1EA */
+
+    --card: 195 48% 23%;                  /* #131316 */
+    --card-foreground: 0 0% 100%;
+    --card-elevated: 195 39% 27%;        /* #1B1B1F */
+    --card-hover: 195 35% 31%;           /* #202024 */
+
+    --popover: 227 13% 13%;
+    --popover-foreground: 0 0% 100%;
+
+    /* Identidade Settle: menta do ponto + petróleo claro do degradê */
+    --primary: 161 72% 56%;              /* menta #3EE0AE */
+    /* O BOTÃO + DO CELULAR (Fase 1b, pedido dele 11/12): o MESMO verde-limão no escuro e
+       no claro, com o ícone em grafite. Não segue o --primary, que no Papel é rebaixado
+       para texto; aqui é superfície de ação, e o grafite sobre ele passa de 14:1. */
+    --acao-mais: 161 72% 56%;
+    --acao-mais-ink: 198 60% 9%;
+    --primary-foreground: 198 60% 9%;
+    --primary-glow: 192 63% 38%;        /* petróleo claro #24869E */
+
+    /* Accent 2: dourado de celebração (marcos, confete). Papel exclusivo. */
+    --accent2: 39 87% 62%;            /* âmbar #F2B84B */
+    --accent2-foreground: 198 60% 9%;
+
+    --secondary: 194 56% 20%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 194 56% 20%;
+    --muted-foreground: 194 14% 76%;     /* #9A9AA1 */
+
+    --accent: 195 48% 23%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 5 100% 68%;          /* #FF6259 coral */
+    --destructive-foreground: 198 60% 9%;
+
+    /* Dinheiro (papel reservado): mint entra, coral sai */
+    --positive: 160 79% 54%;            /* #24DDB2 */
+    --positive-foreground: 198 60% 9%;
+    --negative: 5 100% 68%;             /* #FF6259 */
+    --negative-foreground: 198 60% 9%;
+
+    /* O PAR DE BRILHO DO DINHEIRO (12/08). `--primary` sempre andou com
+       `--primary-glow`, e é desse par que nasce o `--gradient-brand`; o dinheiro
+       nunca teve o dele, e foi por isso que o feixe da gaveta de lançamento ficou
+       chapado enquanto o dos StatCards ficava vivo. Faltava token, não degradê.
+
+       NEON, E NÃO PASTEL (pedido do dono): a tentação era só subir a claridade, mas
+       em HSL claridade alta com saturação cheia lava para salmão, e o feixe some no
+       carvão em vez de acender. Quem lê como neon é o CROMA.
+
+       OS DOIS LADOS CHEGAM LÁ POR CAMINHOS DIFERENTES, e isso é do material, não
+       descuido. O coral já nasce com saturação 100%, então não havia croma para
+       ganhar: o vermelho sobe fechando a claridade (68% -> 62%) e voltando ao matiz
+       0, porque o 4 puxa laranja e laranja lava. O mint nasce em 72%, então nele
+       ainda havia folga: sobe nos dois eixos (72% -> 90% de saturação, 50% -> 62%
+       de claridade). O resultado é o mesmo dos dois lados, uma cabeça de feixe mais
+       elétrica que o corpo, mas o vermelho chega mais FECHADO que a base e o verde
+       mais ABERTO. Quem for mexer num, não espelhe o número do outro.
+
+       As duas distâncias que estes valores respeitam: o vermelho fica longe do âmbar
+       de aviso (38) e o mint longe do ciano de recorrente (188). */
+    --positive-glow: 160 85% 62%;       /* #47F5CA */
+    --negative-glow: 5 100% 62%;        /* #FF3D3D */
+    --warning: 39 87% 62%;              /* #F5B942 ambar */
+    --warning-foreground: 198 60% 9%;
+
+    /* Preenchimento de marca e tinta de leitura têm exigências diferentes.
+       As paletas claras escurecem só a tinta, sem trocar a menta dos botões. */
+    --primary-ink: var(--primary);
+    --positive-ink: var(--positive);
+    --negative-ink: 5 100% 79%;
+    --warning-ink: var(--warning);
+
+    /* Aliases legados do app (paginas antigas seguem funcionando):
+       success = positive, info/investment = primary. */
+    --success: 160 79% 54%;
+    --success-foreground: 198 60% 9%;
+    --info: 216 100% 72%;
+    --info-foreground: 198 60% 9%;
+    --investment: 216 100% 72%;
+    --investment-foreground: 198 60% 9%;
+
+    /* Natureza do lancamento (frisos e tintas).
+       Regra: nature-installment NUNCA usa magenta (celebracao).
+       DARK NEON (pedido do dono, 29/07): no carvao o ciano e o violeta antigos
+       encostavam um no outro a 7% de tinta e ninguem batia o olho e sabia o que
+       era o que. Aqui eles sobem para saturacao cheia e se afastam em matiz: o
+       ciano vai para 188 (longe do mint 165 do dinheiro que entra) e o violeta
+       para 266 (longe do magenta 322 da celebracao). O pontual segue SEM cor,
+       so mais claro, porque neutro e o papel dele. O tema claro nao muda: os
+       valores do light ficam intactos no bloco de baixo. */
+    --nature-recurring: 192 75% 58%;   /* ciano neon, respira todo mes */
+    --nature-installment: 262 70% 76%; /* violeta neon, se estende no tempo */
+    --nature-oneoff: 193 14% 72%;        /* grafite claro, pontual, sem cor */
+    /* Alias legado: o violeta do parcelado e o proprio nature-installment */
+    --parcelado: 262 70% 76%;
+
+    /* Presenca da natureza na linha da tabela, por tema (a variavel mantem a
+       especificidade em uma classe so, e o hover da linha segue vencendo). */
+    --tinta-natureza: .12;              /* tinta de fundo da linha */
+    --friso-halo: .55;                  /* respiro de luz atras do friso */
+
+    /* Bordas opacas de proposito: border-border/70 e afins seguem validos */
+    --border: 195 47% 24%;
+    --input: 195 47% 24%;
+    --ring: 161 72% 56%;
+
+    --radius: 1rem;                     /* cards 16px */
+
+    /* Gradientes assinatura (via tokens: o light recalibra sozinho) */
+    --gradient-brand: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-celebrate: linear-gradient(135deg, hsl(var(--accent2)), hsl(var(--primary)));
+    --gradient-heat: linear-gradient(180deg, hsl(var(--background) / 0), hsl(var(--primary) / 0.08));
+
+    /* Sombras (com parcimonia: hairlines sao o padrao) */
+    --shadow-glow: 0 0 40px -8px hsl(var(--primary) / 0.35);
+    --shadow-elevated: 0 12px 32px -12px hsl(240 10% 0% / 0.6);
+
+    /* Chart palette (papel identitario) */
+    --chart-1: 161 72% 56%;              /* menta */
+    --chart-2: 192 75% 58%;             /* ciano-menta */
+    --chart-3: 39 87% 62%;            /* magenta */
+    --chart-4: 349 76% 76%;              /* ambar */
+    --chart-5: 216 100% 72%;             /* violeta suave */
+
+    /* Sidebar (mesmo carvao, um passo mais fundo) */
+    --sidebar-background: 198 57% 9%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 161 72% 56%;
+    --sidebar-primary-foreground: 198 60% 9%;
+    --sidebar-accent: 195 48% 23%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 195 47% 20%;
+    --sidebar-ring: 161 72% 56%;
+
+    /* Personalidade de caixinha (identidade, nao status) */
+    --tint-lime: 161 72% 56%;
+    --tint-cyan: 192 75% 58%;
+    --rendimento-fg: 192 75% 58%;
+    --tint-violet: 262 84% 72%;
+    --tint-magenta: 322 100% 70%;
+    --tint-coral: 14 92% 66%;
+    --tint-amber: 38 96% 60%;
+    --tint-rose: 340 90% 70%;
+    --tint-teal: 170 70% 50%;
+
+    /* Pecas de material do tema (o claro troca luz por sombra) */
+    --hairline: 1px solid rgb(244 241 234 / .09);
+    --hairline-acesa: rgb(244 241 234 / .18);
+    --realce-hover: rgb(244 241 234 / .04);
+    --sombra-card: none;
+    --sombra-card-hover: none;
+    --surface-2: 194 56% 20%;
+    --scroll-thumb: 195 40% 34%;
+
+    /* Cores oficiais dos bancos (identidade, uso direto via var()) */
+    --bank-nubank: #820AD1;
+    --bank-nubank-ultravioleta: #4C087D; /* o roxo do Nubank em oklch .34, mesma matiz: separa do comum sem virar preto */
+    --bank-itau: #FF6200; /* FH-E: unificado com o arquivo oficial da marca (logosBancos) */
+    --bank-santander: #EC0000;
+    --bank-bradesco: #CC092F;
+    --bank-neon: #00AEC7;
+    --bank-mlivre: #FFE600;
+    --bank-amazon: #FF9900;
+    --bank-porto: #0082CA;
+    --bank-inter: #FF7A00;            /* laranja Banco Inter */
+    --bank-btg: #195AB4;             /* azul BTG Pactual, o do símbolo da marca */
+    --bank-conta: #6B7484;
+
+    /* Tinta escura fixa nos dois temas: texto sobre banda de banco CLARA
+       (Mercado Livre e amarelo puro, branco sobre ele nao existe). */
+    --tinta-escura: 198 60% 9%;
+  }
+
+  /* TEMA CLARO: "warm paper", mesmos papeis, recalibrado para AA sobre claro */
+    --degrade-tema: linear-gradient(180deg, #25889f 0%, #18667d 11%, #0e4f65 22%, #0d4256 33%, #0a3847 45%, #07242f 62%, #081e28 82%, #0a1c24 100%);
+    --destructive: 5 100% 68%;
+  :root[data-theme="light"] {
+    color-scheme: light;
+
+    --background: 48 29% 97%;           /* #FAF8F3 warm paper */
+    --foreground: 165 48% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 165 48% 8%;
+    --card-elevated: 42 31% 94%;
+    --card-hover: 47 22% 92%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 165 48% 8%;
+
+    --primary: 195 74% 24%;              /* petróleo da marca */
+    --primary-foreground: 42 31% 94%;   /* creme legível sobre o petróleo */
+    --primary-glow: 163 83% 33%;
+
+    --accent2: 39 85% 38%;
+    --accent2-foreground: 42 31% 94%;
+
+    --secondary: 47 22% 92%;
+    --secondary-foreground: 165 48% 8%;
+
+    --muted: 47 22% 92%;
+    --muted-foreground: 162 8% 32%;
+
+    --accent: 42 31% 94%;
+    --accent-foreground: 165 48% 8%;
+
+    --destructive: 10 64% 40%;
+    --destructive-foreground: 42 31% 94%;
+
+    --positive: 163 83% 24%;
+    --positive-foreground: 42 31% 94%;
+    --negative: 10 64% 40%;
+    --negative-foreground: 42 31% 94%;
+
+    /* O par de brilho no claro. Aqui a base já é fechada para aguentar o papel, então
+       o glow sobe em claridade E em saturação: sobre branco, croma sem claridade
+       vira borrão escuro, o oposto do que o feixe precisa. */
+    --positive-glow: 163 83% 33%;       /* #1CCEA2 */
+    --negative-glow: 10 75% 48%;        /* #FF2929 */
+    --warning: 39 87% 45%;
+    --warning-foreground: 165 48% 8%;
+
+    --primary-ink: 195 75% 17%;
+    --positive-ink: 163 83% 24%;
+    --negative-ink: 10 64% 40%;
+    --warning-ink: 39 100% 27%;
+
+    --success: 163 83% 24%;
+    --success-foreground: 42 31% 94%;
+    --info: 195 74% 24%;
+    --info-foreground: 42 31% 94%;
+    --investment: 195 74% 24%;
+    --investment-foreground: 42 31% 94%;
+    --rendimento-fg: 195 74% 24%;
+
+    /* Natureza no claro: INTOCADA (o dono aprovou o light como esta). A tinta
+       volta aos 7% de sempre e o halo do friso zera, que sobre papel viraria
+       borrao em vez de brilho. */
+    --nature-recurring: 195 74% 32%;
+    --nature-installment: 250 68% 52%;
+    --nature-oneoff: 162 8% 45%;
+    --parcelado: 250 68% 52%;
+    --tinta-natureza: .07;
+    --friso-halo: 0;
+
+    --border: 45 17% 82%;
+    --input: 47 7% 50%;
+    --ring: 195 74% 24%;
+
+    /* Charts no claro: mesmos matizes, escurecidos para render sobre branco */
+    --chart-1: 195 74% 24%;
+    --chart-2: 163 83% 33%;
+    --chart-3: 39 85% 38%;
+    --chart-4: 349 60% 48%;
+    --chart-5: 222 60% 52%;
+
+    --sidebar-background: 42 31% 94%;
+    --sidebar-foreground: 165 48% 8%;
+    --sidebar-primary: 195 74% 24%;
+    --sidebar-primary-foreground: 42 31% 94%;
+    --sidebar-accent: 47 22% 92%;
+    --sidebar-accent-foreground: 165 48% 8%;
+    --sidebar-border: 45 17% 82%;
+    --sidebar-ring: 195 74% 24%;
+
+    --hairline: 1px solid rgb(11 31 26 / .10);
+    --hairline-acesa: rgb(11 31 26 / .22);
+    --realce-hover: rgb(11 31 26 / .035);
+    --sombra-card: 0 1px 2px rgb(20 20 26 / .05), 0 1px 3px rgb(20 20 26 / .05);
+    --sombra-card-hover: 0 4px 12px rgb(20 20 26 / .09), 0 2px 4px rgb(20 20 26 / .05);
+    --surface-2: 47 22% 92%;
+    --scroll-thumb: 45 14% 74%;
+  }
+    --acao-mais: 195 74% 24%;
+    --acao-mais-ink: 42 31% 94%;
+    --degrade-tema: none;
+  /* ══ PALETAS (spec 08/08) ══════════════════════════════════════════════════
+     Os temas do Settle (suave, escuro e vibrante, do app de antes, mais o claro): trocar a cor da casa
+     repinta o app inteiro, porque tudo aqui já lê `--primary` e `--primary-glow`
+     em vez de cor cravada.
+
+     A ESCOLHA É UMA CAMADA POR CIMA DA BASE, e essa foi a decisão que barateou
+     tudo. `data-theme` continua valendo "dark" ou "light" e continua carregando
+     os fundos, as superfícies e o texto: nenhum dos blocos acima mudou, e os dez
+     roteiros de QA que injetam `outliers-tema` seguem funcionando sem edição.
+     O que a paleta faz é sobrescrever SÓ as chaves de cor, via `data-paleta`.
+
+     Daí as duas ausências: `suave` (escuro) e `claro` não têm bloco aqui,
+     porque eles SÃO as bases. Tema sem override é tema que não pode divergir. Escuro e vibrante entram por `data-paleta`, por cima da base escura. */
+
+  /* ESCURO: o degradê do Settle fechado (#123c47 -> #030c10, brilho 0,55 e
+     saturação 0,84 no app de antes): fundos e superfícies mais fechados,
+     destaques em menta um passo mais contida. */
+  :root[data-paleta="escuro"] {
+    --background: 198 72% 10%;
+    --card: 198 46% 15%;
+    --card-elevated: 198 35% 19%;
+    --card-hover: 198 32% 23%;
+    --popover: 223 19% 7%;
+    --secondary: 199 52% 13%;
+    --muted: 199 52% 13%;
+    --muted-foreground: 198 8% 75%;
+    --accent: 198 46% 15%;
+    --surface-2: 199 52% 13%;
+    --border: 198 36% 18%;
+    --input: 198 36% 18%;
+    --scroll-thumb: 198 35% 28%;
+
+    --primary: 161 65% 50%;
+    --primary-glow: 192 66% 31%;
+    --acao-mais: 161 65% 50%;
+    --ring: 161 65% 50%;
+    --info: 192 66% 44%;
+    --investment: 192 66% 44%;
+
+    --chart-1: 161 65% 50%;
+    --chart-2: 192 66% 44%;
+
+    --sidebar-background: 198 68% 4%;
+    --sidebar-accent: 198 46% 15%;
+    --sidebar-primary: 161 65% 50%;
+    --sidebar-ring: 161 65% 50%;
+    --sidebar-border: 198 36% 14%;
+  }
+
+  /* VIBRANTE: o degradê vivo do Settle (#31a3c2 -> #0a242f, saturação 1,6 e
+     brilho 1,12 no app de antes): petróleo aberto e saturado, superfícies
+     mais claras, menta cheia. */
+    --degrade-tema: linear-gradient(180deg, #123c47 0%, #0d303c 11%, #092631 22%, #07202b 33%, #051a23 45%, #041319 62%, #040f15 82%, #030c10 100%);
+  :root[data-paleta="vibrante"] {
+    --background: 196 76% 22%;
+    --card: 196 47% 31%;
+    --card-elevated: 196 39% 35%;
+    --card-hover: 196 36% 39%;
+    --popover: 227 16% 18%;
+    --secondary: 196 56% 27%;
+    --muted: 196 56% 27%;
+    --muted-foreground: 197 30% 85%;
+    --accent: 196 47% 31%;
+    --surface-2: 196 56% 27%;
+    --border: 197 52% 29%;
+    --input: 197 52% 29%;
+    --scroll-thumb: 196 45% 42%;
+
+    --primary: 161 72% 56%;
+    --negative: 11 100% 82%;
+    --negative-ink: 11 100% 87%;
+    --destructive: 11 100% 82%;
+    --warning-ink: 39 95% 72%;
+    --primary-glow: 194 60% 47%;
+    --acao-mais: 161 72% 56%;
+    --ring: 161 72% 56%;
+    --info: 194 60% 60%;
+    --investment: 194 60% 60%;
+
+    --chart-1: 161 72% 56%;
+    --chart-2: 194 60% 60%;
+
+    --sidebar-background: 198 65% 11%;
+    --sidebar-accent: 196 47% 31%;
+    --sidebar-primary: 161 72% 56%;
+    --sidebar-ring: 161 72% 56%;
+    --sidebar-border: 197 52% 25%;
+  }
+    --degrade-tema: linear-gradient(180deg, #31a3c2 0%, #207b99 11%, #156886 22%, #125a74 33%, #0d4a61 45%, #093242 62%, #082833 82%, #0a242f 100%);
+    --positive-ink: 160 85% 64%;
+    * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* O degradê do tema (suave/escuro/vibrante) atrás de tudo, fixo, como a
+       camada de fundo do Settle atual; no claro vale `none` (papel liso). */
+    background-image: var(--degrade-tema);
+    background-attachment: fixed;
+    background-size: cover;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.55;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Sora', Inter, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  /* Numeros financeiros: sempre tabulares e enxutos */
+  .nums, .tabular, [data-tabular] {
+    font-family: 'Sora', Inter, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum", "cv08";
+  }
+
+  /* ---- A ESCALA DE TEXTO, TRÊS DEGRAUS (decisão do dono, 12/08) ----
+     Ela nasceu de um inventário: 26 tamanhos em pixel, 528 usos, e OITO deles fazendo o
+     mesmo trabalho na faixa de leitura (441 usos, de 10px a 13.5px). Oito tamanhos para
+     três papéis não é escala, é sedimento — cada tela escolhia o pixel que parecia certo
+     naquele dia, e telas vizinhas acabaram com texto de ajuda maior que texto de leitura.
+
+     O PIXEL SÓ PODE SER ESCRITO AQUI. É o mesmo arranjo da `.eyebrow`, que já vivia assim:
+     o valor num lugar, o PAPEL no site de uso. Quem lê `txt-secundario` na tela sabe que
+     aquilo é ajuda; quem lia `txt-secundario` sabia apenas quanto media. A sentinela
+     `src/test/escala-de-fonte.test.ts` reprova pixel cru abaixo de 14px fora daqui.
+
+     DE 14px PARA CIMA NÃO ENTRA na escala, por decisão dele: título e valor em destaque
+     são hierarquia visual, não faixa de leitura, e continuam com o tamanho que têm. */
+  .txt-corpo      { @apply text-[13px]; }    /* texto de leitura, campo, item de lista */
+  .txt-secundario { @apply text-[11.5px]; }  /* ajuda, legenda, cabeçalho de coluna */
+  .txt-micro      { @apply text-[10.5px]; }  /* chip, eyebrow, CAIXA ALTA */
+
+  /* Labels tipo eyebrow: pequenos, uppercase, tracking largo */
+  .eyebrow {
+    @apply txt-micro font-semibold uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--scroll-thumb)); border-radius: 99px; border: 2px solid hsl(var(--background)); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+@layer components {
+  /* Elevacao por LUZ: fundo mais claro + hairline sutil */
+  .surface {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+  .surface-elevated {
+    background: hsl(var(--card-elevated));
+    border: 1px solid hsl(var(--foreground) / 0.09);
+    border-radius: var(--radius);
+  }
+  .surface-interactive {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+  .surface-interactive:hover {
+    background: hsl(var(--card-hover));
+    border-color: hsl(var(--foreground) / 0.14);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
+    background: hsl(var(--card-elevated));
+    border: 1px solid hsl(var(--border));
+  }
+
+  /* Rótulo da faixa dos diálogos: Sora na tinta da marca, sem degradê
+     (a logo de verdade é o SVG, com o ponto menta). */
+  .wordmark {
+    font-family: 'Sora', Inter, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-size: 1.0625rem;
+    line-height: 1;
+    color: hsl(var(--primary-ink));
+  }
+
+  /* Marca do FAB (referencia): respiracao e sino ocasional */
+  .fab-breathe {
+    animation: fab-breathe 3.6s ease-in-out infinite;
+  }
+  .fab-bell {
+    animation: fab-bell 8s ease-in-out infinite;
+    transform-origin: 50% 20%;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--scroll-thumb)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--scroll-thumb));
+    border-radius: 999px;
+  }
+
+  /* Regua de meses: o unico lugar com blur permitido */
+  .month-ruler-glass {
+    background: hsl(var(--background) / 0.78);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  /* Friso vertical a esquerda (natureza do lancamento): 3px de cor cheia mais um
+     respiro de luz que so acende no dark (--friso-halo zera no claro). */
+  .friso-recurring {
+    box-shadow: inset 3px 0 0 0 hsl(var(--nature-recurring)),
+                inset 8px 0 11px -7px hsl(var(--nature-recurring) / var(--friso-halo));
+  }
+  .friso-installment {
+    box-shadow: inset 3px 0 0 0 hsl(var(--nature-installment)),
+                inset 8px 0 11px -7px hsl(var(--nature-installment) / var(--friso-halo));
+  }
+  .friso-oneoff {
+    box-shadow: inset 3px 0 0 0 hsl(var(--nature-oneoff)),
+                inset 8px 0 11px -7px hsl(var(--nature-oneoff) / var(--friso-halo));
+  }
+
+  /* LENTE DOS GASTOS DO DIA A DIA: a avulsa entra na tabela-mae so para conferir a
+     fatura, e a distincao contra a linha de PLANO e sagrada. Por isso o friso dela e
+     TRACEJADO e em tom neutro (muted), nunca os tokens nature-* das tres naturezas
+     nem o magenta da celebracao. Vem como background-image (e nao border/box-shadow)
+     para nao empurrar o conteudo da celula nem brigar com o hover, que so pinta o
+     background-color por baixo. */
+  .friso-avulsa {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      hsl(var(--muted-foreground) / .5) 0 4px,
+      transparent 4px 8px
+    );
+    background-size: 3px 100%;
+    background-repeat: no-repeat;
+    background-position: left top;
+  }
+
+  /* Tinta de fundo da linha por natureza: 12% no dark, 7% no claro (--tinta-natureza).
+     Pontual nao tem tinta: o neutro dele e a ausencia de cor. */
+  .tinta-recurring   { background-color: hsl(var(--nature-recurring) / var(--tinta-natureza)); }
+  .tinta-installment { background-color: hsl(var(--nature-installment) / var(--tinta-natureza)); }
+
+  /* ---- Regua do tempo: os tres estados de um mes na pilula ----
+     VIGENTE: acesa no gradiente da marca, com o anel por dentro (box-shadow, e nao
+     ring, para o anel de SELECAO poder empilhar por cima sem briga).
+     FECHADA: assentada. A presenca cai ~60% no MATERIAL (placa, borda, selo) e o
+     texto desce por TOKEN, nunca por opacity: 60% de opacity sobre o papel claro
+     derruba qualquer texto pequeno para ~2,5:1, e mes fechado ainda precisa ser
+     lido. Apagado e sobre peso visual, nao sobre legibilidade. */
+  .pilula-vigente {
+    background: linear-gradient(135deg, hsl(var(--primary) / .32), hsl(var(--primary-glow) / .22));
+    box-shadow: inset 0 0 0 1px hsl(var(--primary) / .5);
+  }
+  .pilula-fechada {
+    background: hsl(var(--surface-2) / .6);
+    box-shadow: inset 0 0 0 1px hsl(var(--border) / .6);
+  }
+  .pilula-fechada:hover { background: hsl(var(--surface-2)); }
+
+  /* ---- Regua V2 (timeline rail): a aba e o trilho ----
+     A aba nao flutua mais: ela nasce do trilho. A mascara apaga o fundo E as bordas
+     de baixo para cima, ate ~54% da altura, e e ela que costura a aba na linha em
+     vez de deixar uma pilula pousada em cima. Vale para fundo, borda e o pe do
+     texto (o valor esmaece de leve, e o desenho aprovado).
+
+     O `overflow: hidden` daqui e a razao de o pulso do convite ter deixado de ser
+     halo: qualquer box-shadow externo morre recortado nesta borda. */
+  .aba-regua-esfumada {
+    position: relative;
+    overflow: hidden;
+    border-bottom-color: transparent;
+    -webkit-mask-image: linear-gradient(
+      to top,
+      transparent 0%,
+      rgba(0, 0, 0, 0.2) 24%,
+      rgba(0, 0, 0, 0.82) 46%,
+      #000 54%
+    );
+    mask-image: linear-gradient(
+      to top,
+      transparent 0%,
+      rgba(0, 0, 0, 0.2) 24%,
+      rgba(0, 0, 0, 0.82) 46%,
+      #000 54%
+    );
+  }
+
+  /* O trilho corre por baixo de TODAS as abas, inclusive as que estao fora da
+     janela: ele mora dentro do conteudo que rola, nao na viewport. Fixo na
+     viewport, o indicador se perdia da aba assim que a faixa rolava. */
+  .trilho-fundo {
+    height: 2px;
+    background: hsl(var(--border) / .6);
+  }
+  .trilho-thumb {
+    height: 4px;
+    background: var(--gradient-brand);
+    box-shadow: 0 0 12px hsl(var(--primary) / .5);
+    transition: left 500ms ease-out, width 500ms ease-out;
+  }
+
+  /* Convite de fechamento na Home: o mesmo banho da pilula vigente, em bloco. */
+  .convite-fechar {
+    background: linear-gradient(135deg, hsl(var(--primary) / .12), hsl(var(--primary-glow) / .07));
+    border-color: hsl(var(--primary) / .35);
+  }
+
+  /* Halo de identidade: irradia a cor da caixinha sem molhar o card */
+  .tint-halo {
+    position: relative;
+    overflow: hidden;
+  }
+  .tint-halo::before {
+    content: "";
+    position: absolute;
+    inset: -40% -40% auto auto;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(closest-side, hsl(var(--tint) / 0.35), transparent 70%);
+    pointer-events: none;
+    filter: blur(6px);
+  }
+}
+
+@layer utilities {
+  /* Dinheiro e status, voz nova (mint/coral/ambar) */
+  .text-positive { color: hsl(var(--positive-ink)); }
+  .text-negative { color: hsl(var(--negative-ink)); }
+  .text-warning-fg { color: hsl(var(--warning-ink)); }
+  .text-accent2 { color: hsl(var(--accent2)); }
+  .bg-positive { background-color: hsl(var(--positive)); }
+  .bg-negative { background-color: hsl(var(--negative)); }
+  /* A imagem não pode zerar background-clip: a marca de entrada recorta o texto. */
+  .bg-brand-gradient { background-image: var(--gradient-brand); }
+  .bg-celebrate-gradient { background: var(--gradient-celebrate); }
+  .shadow-glow-brand { box-shadow: var(--shadow-glow); }
+  .ring-brand { --tw-ring-color: hsl(var(--primary) / 0.5); }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 1rem); }
+
+  /* Autocompletar da descrição: fantasma mais legível e selo Tab discreto */
+  @keyframes descricao-sugestao-pulse {
+    0%, 100% { opacity: 0.78; }
+    50% { opacity: 1; }
+  }
+  .descricao-sugestao-campo:focus-within,
+  .descricao-sugestao-campo:hover {
+    box-shadow:
+      0 0 0 1px hsl(var(--primary-glow) / 0.32),
+      0 0 14px -4px hsl(var(--primary-glow) / 0.28);
+  }
+  .descricao-sugestao-fantasma {
+    color: hsl(var(--primary-glow) / 0.9);
+    font-weight: 600;
+    animation: descricao-sugestao-pulse 2.4s ease-in-out infinite;
+  }
+  .descricao-sugestao-campo:focus-within .descricao-sugestao-fantasma,
+  .descricao-sugestao-campo:hover .descricao-sugestao-fantasma {
+    color: hsl(var(--primary-glow));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .descricao-sugestao-fantasma { animation: none; opacity: 0.92; }
+  }
+
+  /* Atalhos historicos do app: mesmos nomes, pele nova */
+  .text-pos { color: hsl(var(--positive-ink)); }
+  .text-neg { color: hsl(var(--negative-ink)); }
+  .text-warn { color: hsl(var(--warning-ink)); }
+  .surface-2 { background: hsl(var(--surface-2)); }
+
+  /* No dark a hairline e a propria elevacao (borda de luz); no light ela
+     escurece e ganha a sombra suave, que no dark vale `none`. */
+  .hairline { border: var(--hairline); box-shadow: var(--sombra-card); }
+
+  /* Tato visual universal: micro (1px), 150ms, hairline "acende". */
+  .card-hover {
+    transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .card-hover:hover {
+    transform: translateY(-1px);
+    border-color: var(--hairline-acesa);
+    box-shadow: var(--sombra-card-hover);
+  }
+  /* Variacao com ring primario suave, para o hero e pecas de destaque. */
+  .card-hover-glow {
+    transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .card-hover-glow:hover {
+    transform: translateY(-1px);
+    border-color: hsl(var(--primary) / .35);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / .12), var(--sombra-card-hover);
+  }
+  /* Itens de lista/pilulas: acende sem mexer no layout nem no background inline. */
+  .item-hover { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+  .item-hover:hover {
+    border-color: var(--hairline-acesa);
+    box-shadow: inset 0 0 0 999px var(--realce-hover);
+  }
+
+  /* Palco do Modo Reuniao: eixos dos graficos sobem para leitura de sala. */
+  .palco-tv svg text { font-size: 14px !important; }
+  /* com a fonte maior o ultimo rotulo do eixo X encosta na borda do viewBox:
+     deixa ele transbordar para o padding do card em vez de cortar. */
+  .palco-tv svg { overflow: visible; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
+
+/* FAB VIVO (pedido do dono, 28/07): o botao de lancar gasto respira e balanca.
+   Duas pecas, so transform/opacity (compostas na GPU, 60fps):
+   1. .fab-pulso: halo com o glow do primary por tras do botao, respirando em
+      ~3s (escala + opacidade). O botao em si nao escala: o hover:scale segue vivo.
+   2. .fab-sino: o icone da um balanco curto de sininho no fim de cada ciclo de
+      12s (1% = 120ms de rotacao), o resto do tempo fica parado. */
+@keyframes fab-pulso {
+  0%, 100% { transform: scale(1); opacity: .35; }
+  50% { transform: scale(1.12); opacity: .8; }
+}
+@keyframes fab-sino {
+  0%, 94%, 100% { transform: rotate(0deg); }
+  95% { transform: rotate(-13deg); }
+  96% { transform: rotate(10deg); }
+  97% { transform: rotate(-6deg); }
+  98% { transform: rotate(3deg); }
+  99% { transform: rotate(-1deg); }
+}
+.fab-pulso {
+  opacity: .35;
+  box-shadow: 0 0 16px 3px hsl(var(--primary) / .8);
+  animation: fab-pulso 3.2s ease-in-out infinite;
+}
+.fab-sino {
+  animation: fab-sino 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Animacoes da referencia: respiracao do FAB novo e confete de celebracao */
+@keyframes fab-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.5), var(--shadow-elevated); }
+  50%      { box-shadow: 0 0 0 14px hsl(var(--primary) / 0), var(--shadow-elevated); }
+}
+@keyframes fab-bell {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  90% { transform: rotate(-8deg); }
+  92% { transform: rotate(7deg); }
+  94% { transform: rotate(-5deg); }
+  96% { transform: rotate(3deg); }
+  98% { transform: rotate(-1deg); }
+}
+@keyframes confetti-pop {
+  0%   { transform: translate(0,0) scale(0.6); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+}
+.confetti-piece {
+  position: absolute;
+  width: 6px; height: 10px; border-radius: 2px;
+  animation: confetti-pop 900ms ease-out forwards;
+}
+
+/* LINHA QUE SURGE: o lançamento acabou de nascer e a lista conta isso. Desce
+   suave, acende no verde da marca e volta ao normal, sem piscar na cara. */
+/* O OSSO DO ESQUELETO (spec 08/08): o brilho corre da direita para a esquerda, na
+   mesma família de cinzas dos cards, sem cor de marca. Esqueleto colorido chama mais
+   atenção que o conteúdo que ele está esperando, e o papel dele é o contrário. */
+@keyframes brilho-do-osso {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+.osso {
+  border-radius: 10px;
+  background: linear-gradient(90deg,
+    hsl(var(--card-hover)) 25%, hsl(var(--card-elevated)) 37%, hsl(var(--card-hover)) 63%);
+  background-size: 400% 100%;
+  animation: brilho-do-osso 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .osso { animation: none; }
+}
+
+/* O CARD QUE RESPONDE AO OLHAR (spec 08/08), a técnica que veio do Cult UI repintada
+   com a menta e o petróleo da casa em vez do roxo genérico de landing page.
+
+   São duas camadas. O FEIXE corre a borda com um conic-gradient girando, recortado em
+   anel por mask: o `padding: 1px` mais o `mask-composite` deixam só a moldura visível.
+   A LUZ segue o cursor por `--mx`/`--my`, que o `seguirCursor` escreve no próprio card.
+
+   O giro depende de `@property`, que Chrome e Edge têm; onde não houver, o anel aparece
+   parado no hover, que continua sendo um estado bom. Nada aqui muda layout: só opacidade
+   e transform, que o compositor resolve sem repintar a tela. */
+@property --giro-feixe {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes girar-feixe { to { --giro-feixe: 360deg; } }
+
+.card-vivo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--giro-feixe), transparent 0 70%,
+    hsl(var(--primary-glow) / 0.85) 84%, hsl(var(--primary)) 93%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.card-vivo:hover::before { opacity: 1; animation: girar-feixe 3.4s linear infinite; }
+
+.card-vivo::after {
+  content: "";
+  position: absolute;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--primary) / 0.10), transparent 62%);
+  opacity: 0;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+.card-vivo:hover::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-vivo:hover::before { animation: none; }
+}
+
+/* A GAVETA DE LANÇAMENTO com feixe vivo (pedido do dono): o mesmo anel girando dos
+   StatCards, mas SEMPRE ligado, sem seguir o cursor, e na cor do tipo: verde na
+   entrada, vermelho na saída. Vive numa camada ABSOLUTA dentro do painel: NUNCA no
+   SheetContent em si, porque `position: relative` aqui derrubava o `fixed` da gaveta
+   e o modal sumia ao abrir. */
+.modal-vivo {
+  pointer-events: none;
+  z-index: 0;
+}
+.modal-vivo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: 1;
+  animation: girar-feixe 3.4s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+/* RAMPA DE COR, NÃO COR CHAPADA (12/08). As duas paradas eram o MESMO matiz, e o que
+   fazia as vezes de degradê era só a opacidade caindo de 1 para .85: duas amostras da
+   mesma tinta, e de longe o feixe lia como um risco. Agora a cabeça acende no `-glow`
+   neon e assenta na cor do token, que é a estrutura que o `.card-vivo` aqui em cima já
+   usa com `--primary-glow`. Mesma técnica, mesma gramática; faltava o par de tokens.
+
+   A GEOMETRIA NÃO MUDOU, de propósito: as paradas seguem em 84% e 93%. O que fazia o
+   degradê não ser lido não era a distância entre elas, era não haver diferença de cor
+   para ler NELAS. Com duas cores de verdade, nove pontos de arco bastam. Se um dia
+   parecer curto, mexa aqui e não nos tokens. */
+.modal-vivo-entrada::before {
+  background: conic-gradient(from var(--giro-feixe), transparent 0 70%,
+    hsl(var(--positive-glow) / 0.85) 84%, hsl(var(--positive)) 93%, transparent 100%);
+}
+.modal-vivo-saida::before {
+  background: conic-gradient(from var(--giro-feixe), transparent 0 70%,
+    hsl(var(--negative-glow) / 0.85) 84%, hsl(var(--negative)) 93%, transparent 100%);
+}
+.modal-vivo::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: min(420px, 90%);
+  height: min(420px, 70%);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  opacity: 1;
+  pointer-events: none;
+  z-index: 0;
+}
+.modal-vivo-entrada::after {
+  background: radial-gradient(circle, hsl(var(--positive) / 0.11), transparent 62%);
+}
+.modal-vivo-saida::after {
+  background: radial-gradient(circle, hsl(var(--negative) / 0.11), transparent 62%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-vivo::before { animation: none; }
+}
+
+/* A CASCATA DO PALCO (spec 08/08): no modo Reunião os elementos do slide entram um
+   depois do outro, em vez de o bloco inteiro aparecer de uma vez. São 90ms de
+   diferença entre eles, o suficiente para o olho seguir a ordem da história (selo,
+   título, número, texto) sem virar espera. É o único lugar do app, junto do
+   fechamento, onde drama é bem-vindo: ali alguém está apresentando para alguém. */
+@keyframes sobe-no-palco {
+  0%   { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: none; }
+}
+.cascata > * { animation: sobe-no-palco 460ms both cubic-bezier(0.16, 1, 0.3, 1); }
+.cascata > *:nth-child(2)   { animation-delay: 90ms; }
+.cascata > *:nth-child(3)   { animation-delay: 160ms; }
+.cascata > *:nth-child(4)   { animation-delay: 220ms; }
+.cascata > *:nth-child(n+5) { animation-delay: 280ms; }
+@media (prefers-reduced-motion: reduce) {
+  .cascata > * { animation: none; }
+}
+
+/* O RESPIRO DA TROCA DE ROTA (spec 08/08): curto de propósito, 200ms, porque aqui a
+   pessoa está indo a algum lugar e animação longa vira pedágio. */
+@keyframes troca-de-rota {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: none; }
+}
+.troca-de-rota { animation: troca-de-rota 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .troca-de-rota { animation: none; }
+}
+
+/* A TROCA DE MÊS TEM DIREÇÃO (spec 08/08). Ir para a frente traz o conteúdo pela
+   direita, voltar traz pela esquerda: o gesto conta para onde o tempo andou, antes
+   mesmo de os números serem lidos. Fora de @layer pelo mesmo motivo da
+   .linha-surgindo: precisa vencer as classes de layout sem um !important. */
+@keyframes entra-da-direita {
+  0%   { opacity: 0; transform: translateX(22px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes entra-da-esquerda {
+  0%   { opacity: 0; transform: translateX(-22px); }
+  100% { opacity: 1; transform: none; }
+}
+.entra-dir { animation: entra-da-direita 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+.entra-esq { animation: entra-da-esquerda 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .entra-dir, .entra-esq { animation: none; }
+}
+
+@keyframes surgir-linha {
+  0%   { opacity: 0; transform: translateY(-8px) scale(0.985); }
+  35%  { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes acender-linha {
+  0%   { box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.55), 0 0 18px -6px hsl(var(--primary) / 0.7); }
+  100% { box-shadow: inset 0 0 0 1px transparent, 0 0 0 0 transparent; }
+}
+.linha-surgindo {
+  animation: surgir-linha 420ms cubic-bezier(0.33, 1, 0.68, 1),
+             acender-linha 1000ms ease-out;
+}
+
+/* LINHA JA CONFERIDA NA FATURA (spec 02/08): a marca e a AUSENCIA de peso, nao a
+   presenca de tinta. Ela esmaece, o friso da natureza vira cinza e a tinta de fundo
+   e anulada, entao o violeta do parcelado e o ciano do recorrente saem da disputa e a
+   cor fica so onde ainda ha trabalho. Mora AQUI, fora de qualquer @layer, de proposito:
+   e o que a faz vencer .friso-* e .tinta-* (que vivem em @layer components) sem um
+   unico !important. A altura nao muda: a lista nao pode dancar embaixo do olho dele
+   enquanto confere. O prefers-reduced-motion global logo abaixo ja zera a transicao. */
+.linha-conferida {
+  opacity: .45;
+  background-color: transparent;
+  box-shadow: inset 3px 0 0 0 hsl(var(--foreground) / .12);
+  transition: opacity 150ms ease-out;
+}
+
+/* CONVITE DE FECHAMENTO (spec 29/07): quando o mes vigente esta pronto, a aba dele
+   respira a cada 2,4s. Discreto de proposito: e convite, nao alarme, e nada fecha
+   sozinho. So cor de borda, sem mexer no layout.
+   A RESPIRACAO MUDOU DE MATERIAL NA REGUA V2 (spec §6), e por obrigacao, nao por
+   gosto: o anel de luz de antes era um box-shadow EXTERNO, e a aba nova carrega
+   `overflow: hidden` + mascara na `.aba-regua-esfumada`. O halo saia recortado pelo
+   overflow e esmaecido pela mascara, ou seja, o convite simplesmente nao aparecia.
+   A aba tem borda de verdade (`border-x border-t`), entao e nela que o pulso se le.
+   O NOME fica: ele ja esta no teste da regua e na lista do prefers-reduced-motion
+   logo abaixo, e trocar custaria os dois sem comprar nada. */
+@keyframes pulso-convite {
+  0%, 100% { border-color: hsl(var(--primary) / .25); }
+  50%      { border-color: hsl(var(--primary) / .65); }
+}
+.pulso-convite { animation: pulso-convite 2.4s ease-in-out infinite; }
+
+/* Linha colorida do seletor "Onde bateu" (dropdown): brilho sutil no topo. */
+.onde-linha-cor {
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* FABs ficam parados de vez: nem halo pulsando, nem sininho. O convite da regua
+     tambem para: o destaque na Home ja diz a mesma coisa, sem movimento. */
+  .fab-pulso, .fab-sino, .fab-breathe, .fab-bell, .pulso-convite { animation: none !important; }
+}
+
+/* ÁREA DE TOQUE DE 44px NO CELULAR (Fase 1). Ícones de 32px e links de texto são do
+   desenho, e aumentá-los no PC mudaria todas as telas. No dedo, o que importa é a área
+   que responde, não o desenho: um ::after invisível estende o controle até 44px nos dois
+   eixos, centrado, só quando o ponteiro é grosso. No mouse nada muda.
+
+   Mora em @layer base e dentro de :where() de propósito: especificidade zero, então
+   qualquer classe de posição do Tailwind (.absolute, .fixed, .sticky) e os ::after com
+   desenho próprio (.card-vivo, .modal-vivo) continuam ganhando. O `position: relative`
+   só pega o controle que não declarou posição nenhuma.
+
+   Vizinhos muito juntos têm as áreas sobrepostas, e aí o último no DOM ganha o toque na
+   faixa comum. O qa/celular.cjs mede a área efetiva e acusa essas sobreposições. */
+@layer base {
+  @media (pointer: coarse) {
+    :where(button, a[href], [role="button"], [role="tab"], [role="checkbox"], [role="switch"]) {
+      position: relative;
+    }
+    :where(button, a[href], [role="button"], [role="tab"], [role="checkbox"], [role="switch"])::after {
+      content: "";
+      position: absolute;
+      top: min(0px, calc((100% - 44px) / 2));
+      bottom: min(0px, calc((100% - 44px) / 2));
+      left: min(0px, calc((100% - 44px) / 2));
+      right: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
+/* ======================================================================
+   CELULAR (Fase 1b, 11/12). Fora das camadas do Tailwind de propósito: estas regras
+   precisam ganhar das utilidades `font-display`/`font-sans` só abaixo de 768px, e o
+   desktop não muda uma linha.
+   ====================================================================== */
+:root {
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (max-width: 767px) {
+  /* OS TRÊS DEGRAUS SOBEM UM PASSO NO CELULAR (Fase 1b): a escala continua a mesma
+     (corpo, secundário, micro), mas na mão, a um palmo do rosto, 10,5px não se lê. O
+     piso do PRODUCT.md é 12px para texto funcional no telefone. */
+  .txt-corpo      { font-size: 14px; }
+  .txt-secundario { font-size: 13px; }
+  .txt-micro      { font-size: 12px; }
+
+  /* SORA + INTER NO CELULAR, como no resto do app: Inter no corpo, Sora nos
+     títulos e nos valores. */
+  body, .font-sans {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+  }
+  .font-display, .nums, .tabular, [data-tabular],
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sora', Inter, system-ui, sans-serif;
+  }
+}
+
+/* O valor que o olho esconde: texto e máscara empilhados na mesma célula, e a máscara
+   tem exatamente a largura do número. Saída do texto: desfoque e esmaecimento; entrada
+   da máscara: cresce da esquerda. A volta é o mesmo caminho ao contrário. */
+.valor-privado {
+  display: inline-grid;
+  vertical-align: baseline;
+}
+.valor-privado > * {
+  grid-area: 1 / 1;
+}
+.valor-privado__texto {
+  transition:
+    opacity 240ms var(--ease-saida),
+    filter 280ms var(--ease-saida),
+    transform 280ms var(--ease-saida);
+  transition-delay: var(--atraso, 0ms);
+}
+.valor-privado__mascara {
+  align-self: center;
+  height: 0.5em;
+  min-width: 2.5em;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  opacity: 0;
+  transform: scaleX(0.35);
+  transform-origin: left center;
+  transition:
+    opacity 200ms var(--ease-saida),
+    transform 360ms var(--ease-saida);
+  transition-delay: var(--atraso, 0ms);
+  pointer-events: none;
+}
+.valor-privado[data-oculto="true"] .valor-privado__texto {
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.97);
+}
+.valor-privado[data-oculto="true"] .valor-privado__mascara {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* O olho: aberto e fechado no mesmo lugar, trocando com desfoque cruzado e um giro
+   curto, para o ícone acompanhar a onda dos valores em vez de só trocar de desenho. */
+.botao-olho > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 220ms var(--ease-saida),
+    filter 220ms var(--ease-saida),
+    transform 320ms var(--ease-saida);
+}
+.botao-olho > .botao-olho__fechado,
+.botao-olho[data-oculto="true"] > .botao-olho__aberto {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.7) rotate(-20deg);
+}
+.botao-olho[data-oculto="true"] > .botao-olho__fechado {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.botao-olho {
+  transition: transform 160ms var(--ease-saida);
+}
+.botao-olho:active {
+  transform: scale(0.92);
+}
+
+/* Toque que responde: tudo que se aperta no celular afunda 3%. */
+.pressionavel {
+  transition: transform 160ms var(--ease-saida);
+  -webkit-tap-highlight-color: transparent;
+}
+.pressionavel:active {
+  transform: scale(0.97);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .valor-privado__texto,
+  .valor-privado__mascara,
+  .botao-olho > svg {
+    transition: opacity 160ms linear;
+    transition-delay: 0ms;
+  }
+  .valor-privado[data-oculto="true"] .valor-privado__texto,
+  .botao-olho > .botao-olho__fechado,
+  .botao-olho[data-oculto="true"] > .botao-olho__aberto {
+    filter: none;
+    transform: none;
+  }
+  .valor-privado__mascara {
+    transform: none;
+  }
+  .pressionavel:active,
+  .botao-olho:active {
+    transform: none;
+  }
+}
+
+/* A BARRA DE LAVA (Fase 1b): uma lava flutuando, viva, meio opaca. O tubo é um trilho fosco; dentro dele o preenchimento é feito de bolhas de
+   luz nas cores da casa (menta, petróleo, ciano) que derivam devagar em duas camadas, cada
+   uma num sentido e num ritmo, como cera de lâmpada de lava. Enquanto o envelope
+   aguenta, a lava é da marca (menta, petróleo, ciano): o aviso de ritmo mora na frase e na
+   marquinha de hoje, não numa cor nova. Só o gasto real passando o teto vira coral e
+   magenta (regra de 30/07).
+   Tudo é transform e opacidade nas camadas; o enchimento entra por clip-path, sem
+   esticar as bolhas. Com movimento reduzido a lava fica parada, e continua bonita. */
+.lava-trilho {
+  position: relative;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / .06);
+  box-shadow: inset 0 1px 2px hsl(240 10% 0% / .35);
+}
+:root[data-theme="light"] .lava-trilho { box-shadow: inset 0 1px 2px hsl(240 10% 20% / .12); }
+.lava {
+  --lava-a: var(--primary);
+  --lava-b: var(--primary-glow);
+  --lava-c: var(--tint-cyan);
+  position: absolute; inset: 0 auto 0 0;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: .9;
+  background: linear-gradient(90deg, hsl(var(--lava-b) / .28), hsl(var(--lava-a) / .38));
+  box-shadow: 0 0 14px -3px hsl(var(--lava-a) / .55);
+  transition: width 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: lava-enche 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.lava[data-situacao="passou"] {
+  --lava-a: var(--tint-coral); --lava-b: var(--accent2); --lava-c: var(--tint-amber);
+  box-shadow: 0 0 16px -3px hsl(var(--tint-coral) / .6);
+}
+.lava::before, .lava::after {
+  content: "";
+  position: absolute; top: -60%; bottom: -60%; left: -50%;
+  width: 200%;
+  filter: blur(1.5px);
+  will-change: transform;
+}
+.lava::before {
+  background:
+    radial-gradient(9% 70% at 12% 50%, hsl(var(--lava-a)) 40%, transparent 72%),
+    radial-gradient(7% 60% at 30% 42%, hsl(var(--lava-c) / .9) 35%, transparent 72%),
+    radial-gradient(11% 75% at 50% 58%, hsl(var(--lava-b)) 40%, transparent 72%),
+    radial-gradient(8% 65% at 70% 45%, hsl(var(--lava-a)) 38%, transparent 72%),
+    radial-gradient(10% 70% at 88% 55%, hsl(var(--lava-c) / .9) 40%, transparent 72%);
+  animation: lava-deriva 9s ease-in-out infinite alternate;
+}
+.lava::after {
+  background:
+    radial-gradient(8% 60% at 20% 55%, hsl(var(--lava-b) / .85) 35%, transparent 72%),
+    radial-gradient(10% 70% at 41% 40%, hsl(var(--lava-a) / .9) 38%, transparent 72%),
+    radial-gradient(7% 55% at 62% 60%, hsl(var(--lava-c) / .8) 35%, transparent 72%),
+    radial-gradient(9% 65% at 80% 42%, hsl(var(--lava-b) / .85) 38%, transparent 72%),
+    radial-gradient(5% 40% at 95% 50%, hsl(0 0% 100% / .45), transparent 72%);
+  mix-blend-mode: screen;
+  animation: lava-deriva-volta 13s ease-in-out infinite alternate;
+}
+/* o brilho de vidro em cima do tubo, o que deixa a lava "meio opaca" */
+.lava-trilho::after {
+  content: "";
+  position: absolute; inset: 0 0 50% 0;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(180deg, hsl(0 0% 100% / .14), transparent);
+  pointer-events: none;
+}
+@keyframes lava-deriva {
+  0%   { transform: translateX(-10%) translateY(4%) scale(1); }
+  50%  { transform: translateX(2%) translateY(-6%) scale(1.12, 1.25); }
+  100% { transform: translateX(12%) translateY(3%) scale(.95); }
+}
+@keyframes lava-deriva-volta {
+  0%   { transform: translateX(12%) translateY(-4%) scale(.95); }
+  50%  { transform: translateX(-3%) translateY(6%) scale(1.15, 1.3); }
+  100% { transform: translateX(-12%) translateY(-2%) scale(1); }
+}
+@keyframes lava-enche {
+  from { clip-path: inset(0 100% 0 0 round 999px); }
+  to   { clip-path: inset(0 0 0 0 round 999px); }
+}
+/* a marquinha de hoje: um fio de luz, não um traço preto */
+.lava-hoje {
+  position: absolute; top: -3px; bottom: -3px; width: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: hsl(var(--foreground) / .7);
+  box-shadow: 0 0 6px hsl(var(--foreground) / .35);
+  z-index: 1;
+}
+/* O LIMITE TRACEJADO: o mesmo idioma das linhas de limite dos gráficos. Fica acima do
+   tubo e da lava, um pouco mais alto que ela, para a lava atravessar à vista. */
+.lava-limite {
+  position: absolute; top: -4px; bottom: -4px; width: 2px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(180deg,
+    hsl(var(--foreground) / .75) 0 3px, transparent 3px 5px);
+  z-index: 2;
+  pointer-events: none;
+}
+.lava-limite-fim { transform: translateX(-100%); }
+.lava-limite-legenda {
+  display: inline-block;
+  background: repeating-linear-gradient(180deg, hsl(var(--foreground) / .75) 0 3px, transparent 3px 5px);
+}
+.lava-limite-legenda {
+  display: inline-block;
+  background: repeating-linear-gradient(180deg, hsl(var(--foreground) / .75) 0 3px, transparent 3px 5px);
+}
+/* LAVA DE UMA COR SÓ: a de uma categoria, de um cartão ou a tinta da face do cartão
+   (--lava-cor; sem ela, currentColor). As bolhas são a mesma cor em densidades
+   diferentes, então a identidade de quem está na barra não se perde. */
+.lava[data-situacao="neutro"], .lava[data-situacao="cor"] {
+  --lc: var(--lava-cor, currentColor);
+  background: color-mix(in srgb, var(--lc) 45%, transparent);
+  box-shadow: 0 0 10px -3px color-mix(in srgb, var(--lc) 60%, transparent);
+}
+.lava[data-situacao="neutro"]::before, .lava[data-situacao="cor"]::before {
+  background:
+    radial-gradient(9% 70% at 14% 50%, var(--lc) 40%, transparent 72%),
+    radial-gradient(11% 75% at 48% 55%, color-mix(in srgb, var(--lc) 80%, white) 40%, transparent 72%),
+    radial-gradient(9% 65% at 82% 45%, var(--lc) 38%, transparent 72%);
+}
+.lava[data-situacao="neutro"]::after, .lava[data-situacao="cor"]::after {
+  background:
+    radial-gradient(8% 60% at 30% 50%, color-mix(in srgb, var(--lc) 70%, transparent) 35%, transparent 72%),
+    radial-gradient(10% 70% at 66% 50%, color-mix(in srgb, var(--lc) 85%, white) 38%, transparent 72%),
+    radial-gradient(5% 40% at 92% 50%, hsl(0 0% 100% / .35), transparent 72%);
+  mix-blend-mode: normal;
+}
+[data-tom="neutro"].lava-trilho {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  box-shadow: none;
+}
+[data-tom="neutro"] .lava-limite {
+  background: repeating-linear-gradient(180deg, currentColor 0 3px, transparent 3px 5px);
+}
+[data-tom="neutro"] .lava-hoje { background: currentColor; box-shadow: none; }
+/* A ROSCA DE LAVA (12/12): cada fatia é um quadrado inteiro de lava recortado duas
+   vezes por máscara, em anel (radial, as medidas do RAIO_DONUT 70 e ESPESSURA 26 num
+   viewBox de 200) e em fatia (cônica, do ângulo --fatia-de ao --fatia-ate). Dentro,
+   as mesmas bolhas da BarraLava, só que girando em volta do centro, cada camada num
+   ritmo, para a lava correr pelo anel. */
+.lava-fatia {
+  --lc: var(--lava-cor, hsl(var(--primary)));
+  position: absolute; inset: 0;
+  overflow: hidden;
+  /* o vidro de cima (o mesmo da BarraLava) mora na própria fatia, para não pintar os vãos */
+  background:
+    linear-gradient(180deg, hsl(0 0% 100% / .14), transparent 55%),
+    color-mix(in srgb, var(--lc) 62%, transparent);
+  opacity: .92;
+  mask:
+    radial-gradient(circle closest-side, transparent 56.6%, #000 57.2%, #000 82.8%, transparent 83.4%),
+    conic-gradient(from 0deg, transparent 0 var(--fatia-de), #000 var(--fatia-de) var(--fatia-ate), transparent var(--fatia-ate));
+  mask-composite: intersect;
+  transition: opacity 200ms ease;
+  animation: lava-rosca-entra 900ms cubic-bezier(0.23, 1, 0.32, 1) var(--atraso, 0ms) both;
+}
+.lava-fatia::before, .lava-fatia::after {
+  content: "";
+  position: absolute; inset: 0;
+  filter: blur(4px);
+  will-change: transform;
+}
+.lava-fatia::before {
+  background:
+    radial-gradient(20% 12% at 50% 12%, var(--lc) 40%, transparent 72%),
+    radial-gradient(12% 22% at 86% 38%, color-mix(in srgb, var(--lc) 75%, white) 40%, transparent 72%),
+    radial-gradient(16% 14% at 76% 82%, var(--lc) 38%, transparent 72%),
+    radial-gradient(18% 12% at 26% 86%, color-mix(in srgb, var(--lc) 80%, white) 40%, transparent 72%),
+    radial-gradient(12% 20% at 12% 44%, var(--lc) 40%, transparent 72%);
+  animation: lava-gira 16s linear infinite;
+}
+.lava-fatia::after {
+  background:
+    radial-gradient(18% 12% at 70% 16%, color-mix(in srgb, var(--lc) 70%, transparent) 35%, transparent 72%),
+    radial-gradient(12% 20% at 90% 62%, var(--lc) 38%, transparent 72%),
+    radial-gradient(18% 11% at 50% 90%, color-mix(in srgb, var(--lc) 70%, white) 35%, transparent 72%),
+    radial-gradient(12% 18% at 14% 66%, var(--lc) 38%, transparent 72%),
+    radial-gradient(8% 6% at 28% 18%, hsl(0 0% 100% / .4), transparent 72%);
+  animation: lava-gira-volta 23s ease-in-out infinite alternate;
+}
+@keyframes lava-gira { to { transform: rotate(360deg); } }
+@keyframes lava-gira-volta {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(-120deg) scale(1.04); }
+  100% { transform: rotate(-240deg) scale(.97); }
+}
+@keyframes lava-rosca-entra {
+  from { filter: opacity(0); transform: rotate(-24deg) scale(.94); }
+  to   { filter: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lava, .lava::before, .lava::after,
+  .lava-fatia, .lava-fatia::before, .lava-fatia::after { animation: none; transition: none; }
+}
+/* A CURVA DE LAVA (12/12, Fluxo de caixa no celular): a área sob a curva é um retângulo
+   de lava recortado pela máscara do próprio desenho (um SVG em data URI com a área
+   cheia, esticado a 100% x 100%). A lava é mais densa perto da linha e some para baixo;
+   as bolhas derivam para os lados, no ritmo da BarraLava. O trecho que ainda vai
+   acontecer usa a mesma lava, mais fraca. Entra varrendo da esquerda, como a curva se
+   desenhava. */
+.lava-curva {
+  --lc: var(--lava-cor, hsl(var(--primary)));
+  position: absolute; inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--lc) 46%, transparent),
+    color-mix(in srgb, var(--lc) 14%, transparent) 55%,
+    transparent 100%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  pointer-events: none;
+  animation: lava-curva-entra 1100ms cubic-bezier(0.23, 1, 0.32, 1) var(--atraso, 0ms) both;
+}
+.lava-curva[data-futuro] { opacity: .42; }
+.lava-curva::before, .lava-curva::after {
+  content: "";
+  position: absolute; top: -10%; bottom: -10%; left: -30%;
+  width: 160%;
+  filter: blur(7px);
+  will-change: transform;
+}
+.lava-curva::before {
+  background:
+    radial-gradient(9% 26% at 8% 30%, var(--lc) 30%, transparent 72%),
+    radial-gradient(7% 20% at 27% 18%, color-mix(in srgb, var(--lc) 70%, white) 30%, transparent 72%),
+    radial-gradient(11% 30% at 48% 36%, var(--lc) 30%, transparent 72%),
+    radial-gradient(7% 22% at 69% 22%, color-mix(in srgb, var(--lc) 75%, white) 30%, transparent 72%),
+    radial-gradient(10% 28% at 90% 34%, var(--lc) 30%, transparent 72%);
+  opacity: .7;
+  animation: lava-deriva 11s ease-in-out infinite alternate;
+}
+.lava-curva::after {
+  background:
+    radial-gradient(8% 20% at 18% 52%, color-mix(in srgb, var(--lc) 60%, transparent) 30%, transparent 72%),
+    radial-gradient(9% 24% at 39% 28%, var(--lc) 30%, transparent 72%),
+    radial-gradient(7% 18% at 60% 56%, color-mix(in srgb, var(--lc) 70%, white) 30%, transparent 72%),
+    radial-gradient(9% 22% at 81% 44%, var(--lc) 30%, transparent 72%);
+  mix-blend-mode: screen;
+  opacity: .55;
+  animation: lava-deriva-volta 15s ease-in-out infinite alternate;
+}
+@keyframes lava-curva-entra {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+/* a grade de pontos do fundo: o "papel" do gráfico, quase invisível, mais forte no meio */
+.grade-de-pontos {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, hsl(var(--foreground) / .13) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  background-position: 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+/* o ponto vivo da curva (o hoje, o mês escolhido): um anel que respira */
+.ponto-vivo { transform-box: fill-box; transform-origin: center; animation: ponto-vivo 2.4s ease-out infinite; }
+@keyframes ponto-vivo {
+  0%   { transform: scale(1); opacity: .55; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lava-curva, .lava-curva::before, .lava-curva::after, .ponto-vivo { animation: none; }
+}
+
+/* ===== A ROTA DO ANO (Fase 1b, 13/12): o "mês a mês" do Fluxo =====
+   A viagem espacial não fica explícita: é bem sutil.
+   O painel é o card do tema; o céu é só um véu de cor e pontinhos que respiram. */
+.rota-painel {
+  --rota: var(--primary);
+  background:
+    radial-gradient(110% 40% at 12% 0%, hsl(var(--tint-cyan) / .07), transparent 60%),
+    radial-gradient(90% 35% at 100% 70%, hsl(var(--tint-violet) / .08), transparent 62%),
+    hsl(var(--card));
+}
+:root[data-theme="light"] .rota-painel { --rota: var(--primary-ink); }
+.rota-estrela { opacity: .12; animation: rota-pisca 6s ease-in-out infinite alternate; }
+@keyframes rota-pisca { from { opacity: .04; } to { opacity: .28; } }
+:root[data-theme="light"] .rota-estrela { animation-name: rota-pisca-claro; }
+@keyframes rota-pisca-claro { from { opacity: .03; } to { opacity: .14; } }
+/* o caminho feito se desenha ao abrir a folha; os orbes acendem em seguida */
+.rota-em-cena .rota-orbe {
+  transform-box: fill-box; transform-origin: center;
+  animation: rota-orbe-nasce 760ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--chega) both;
+}
+@keyframes rota-orbe-nasce { 0% { opacity: 0; transform: scale(.2); } 45% { opacity: 1; } 100% { transform: scale(1); } }
+/* cada mês começa apagado e acende quando o cometa chega no seu orbe */
+.rota-em-cena .rota-mes { animation: rota-mes-acende 700ms cubic-bezier(0.23, 1, 0.32, 1) var(--chega) both; }
+@keyframes rota-mes-acende { from { opacity: .14; filter: blur(1.5px); } to { opacity: 1; filter: blur(0); } }
+.rota-em-cena .rota-saldo { animation: rota-saldo-brilha 1200ms ease-out var(--chega) both; }
+@keyframes rota-saldo-brilha {
+  0%   { text-shadow: 0 0 0 transparent; }
+  22%  { text-shadow: 0 0 14px hsl(var(--rota) / .9); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+.rota-em-cena .rota-vivo { animation: rota-mes-acende 600ms ease-out var(--chega) both; }
+.rota-em-cena .rota-legenda { animation: rota-mes-acende 700ms ease-out var(--chega) both; }
+.rota-em-cena .rota-escala { animation: rota-mes-acende 600ms ease-out 240ms both; }
+/* o ponto vivo do mês escolhido */
+.rota-pulso { animation: rota-pulsa 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+@keyframes rota-pulsa { from { transform: scale(.6); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
+.rota-mes-ativo {
+  background: linear-gradient(90deg, hsl(var(--primary) / .13), hsl(var(--primary) / .03));
+  box-shadow: inset 0 0 0 1px hsl(var(--primary) / .22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rota-estrela, .rota-pulso, .rota-orbe, .rota-mes, .rota-saldo, .rota-vivo, .rota-legenda, .rota-escala { animation: none !important; }
+}
+
+/* ===== A IMERSÃO DO CELULAR (Fase 1b, 13/12) =====
+   O tema de viagem espacial não fica explícito: é sutil, para dar imersão no uso do
+   app, com fade in e fade out brincando com a opacidade no app todo. Três camadas, todas quietas:
+   1. O CÉU DO APP: atrás de tudo, dois véus de pontinhos quase invisíveis que respiram
+      em tempos diferentes, e um brilho de nebulosa no topo que vai e volta. Só existe no
+      celular (a classe vem do MainLayout) e nunca passa de um sussurro.
+   2. AS ZONAS RESPIRAM COM A ROLAGEM: cada seção chega com fade e um fio de desfoque e
+      se dissolve ao passar por baixo do cabeçalho. Usa a linha do tempo da rolagem do
+      próprio navegador; onde ela não existe, nada some (o conteúdo fica parado e inteiro).
+   3. AS FOLHAS: o miolo da FolhaDoItem surge em cascata, peça por peça.
+   Movimento reduzido desliga as três. */
+body.ceu-do-app::before,
+body.ceu-do-app::after {
+  content: "";
+  position: fixed; inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body.ceu-do-app::before {
+  background:
+    radial-gradient(1px 1px at 12% 18%, hsl(var(--foreground) / .5), transparent 60%),
+    radial-gradient(1px 1px at 78% 9%, hsl(var(--foreground) / .45), transparent 60%),
+    radial-gradient(1.3px 1.3px at 44% 31%, hsl(var(--foreground) / .5), transparent 60%),
+    radial-gradient(1px 1px at 88% 46%, hsl(var(--foreground) / .4), transparent 60%),
+    radial-gradient(1px 1px at 23% 62%, hsl(var(--foreground) / .45), transparent 60%),
+    radial-gradient(1.2px 1.2px at 63% 74%, hsl(var(--foreground) / .5), transparent 60%),
+    radial-gradient(1px 1px at 8% 88%, hsl(var(--foreground) / .4), transparent 60%),
+    radial-gradient(1px 1px at 92% 93%, hsl(var(--foreground) / .45), transparent 60%),
+    radial-gradient(120% 55% at 50% -12%, hsl(var(--primary) / .07), transparent 62%);
+  opacity: .5;
+  animation: ceu-respira 9s ease-in-out infinite alternate;
+}
+body.ceu-do-app::after {
+  background:
+    radial-gradient(1px 1px at 33% 12%, hsl(var(--foreground) / .45), transparent 60%),
+    radial-gradient(1px 1px at 57% 22%, hsl(var(--foreground) / .4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 71% 39%, hsl(var(--foreground) / .45), transparent 60%),
+    radial-gradient(1px 1px at 16% 41%, hsl(var(--foreground) / .4), transparent 60%),
+    radial-gradient(1px 1px at 49% 56%, hsl(var(--foreground) / .45), transparent 60%),
+    radial-gradient(1px 1px at 84% 67%, hsl(var(--foreground) / .4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 35% 83%, hsl(var(--foreground) / .45), transparent 60%),
+    radial-gradient(90% 40% at 100% 108%, hsl(var(--tint-violet) / .06), transparent 60%);
+  opacity: .15;
+  animation: ceu-respira 13s ease-in-out 2s infinite alternate-reverse;
+}
+:root[data-theme="light"] body.ceu-do-app::before { opacity: .28; }
+:root[data-theme="light"] body.ceu-do-app::after { opacity: .08; }
+@keyframes ceu-respira { from { opacity: .12; } to { opacity: .5; } }
+:root[data-theme="light"] body.ceu-do-app::before,
+:root[data-theme="light"] body.ceu-do-app::after { animation-name: ceu-respira-claro; }
+@keyframes ceu-respira-claro { from { opacity: .06; } to { opacity: .26; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .imersao section[aria-label] {
+      animation: zona-chega linear both, zona-dissolve linear forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 55%, exit 45% exit 100%;
+    }
+    /* seção dentro de seção já respira com a de fora */
+    .imersao section[aria-label] section[aria-label] { animation: none; }
+  }
+}
+@keyframes zona-chega {
+  from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes zona-dissolve {
+  from { opacity: 1; filter: blur(0); }
+  to   { opacity: .18; filter: blur(2px); }
+}
+
+.folha-miolo > * { animation: folha-surge 520ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.folha-miolo > *:nth-child(1) { animation-delay: 60ms; }
+.folha-miolo > *:nth-child(2) { animation-delay: 100ms; }
+.folha-miolo > *:nth-child(3) { animation-delay: 140ms; }
+.folha-miolo > *:nth-child(4) { animation-delay: 180ms; }
+.folha-miolo > *:nth-child(5) { animation-delay: 220ms; }
+.folha-miolo > *:nth-child(6) { animation-delay: 260ms; }
+.folha-miolo > *:nth-child(7) { animation-delay: 300ms; }
+.folha-miolo > *:nth-child(n+8) { animation-delay: 340ms; }
+@keyframes folha-surge {
+  from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ceu-do-app::before, body.ceu-do-app::after { animation: none; }
+  .folha-miolo > * { animation: none; }
+}
+
+/* O PASSO DA FOLHA (DEC-O-0025, movimento decidido em vídeo): a lista e cada passo de uma compra
+   trocam no lugar, e o que entra vem 14px da direita em 200ms, na curva da casa, em vez da cascata
+   do miolo. Quem pede menos movimento vê só o esmaecimento. */
+@keyframes passo-entra {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes passo-esmaece {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.folha-miolo > .passo-da-folha { animation: passo-entra 200ms var(--ease-saida) both; }
+@media (prefers-reduced-motion: reduce) {
+  .folha-miolo > .passo-da-folha { animation-name: passo-esmaece; }
+}
+
+/* ===== A CENA DE CADA TELA (Fase 1b, 13/12) =====
+   A troca de páginas ganha uma animação rápida, com as informações e os gráficos
+   surgindo como num filme, e um carregamento bonito entre uma página e outra.
+   - O PALCO: o MainLayout marca com [data-palco] o bloco que lista as zonas da tela
+     (desce pelos embrulhos de um filho só). Cada peça do palco surge em cascata, 80ms
+     depois da anterior, subindo e saindo do desfoque. Nas zonas que já respiram com a
+     rolagem, a chegada entra como a terceira animação da lista: vale enquanto corre e,
+     ao terminar, devolve a zona para a rolagem no mesmo estado (inteira).
+   - OS GRÁFICOS SURGEM DEPOIS DA PEÇA: a lava enche e a curva de lava se revela da
+     esquerda para a direita, cada uma no tempo da sua zona.
+   - O COMETA DA TROCA: um fio de luz da marca cruza o alto do conteúdo uma vez.
+   - O CARREGAMENTO DE VERDADE (só quando a tela ainda vem da rede, regra do
+     EsqueletoDeRota): a marca respira e os ossos brilham na cor da casa.
+   Movimento reduzido desliga tudo. Só no celular (.imersao). */
+@media (prefers-reduced-motion: no-preference) {
+  /* ETAPA 1, os campos chegando (pedido de 13/12: "primeiro aparecem os campos com
+     loading, depois as animações, gráficos e etc"): a zona surge inteira, embaçada e
+     dessaturada, com um brilho de carregamento correndo por cima. ETAPA 2: ela se
+     revela em cascata e só então gráficos e números começam (a --espera-do-grafico
+     conta as duas etapas). */
+  /* tudo o que é ENTRADA vale só durante a cena ([data-cena], que o MainLayout tira depois
+     de FIM_DA_CENA): o que monta ou muda de lugar depois aparece direto e só desliza */
+  .imersao[data-cena][data-palco] > *, .imersao[data-cena] [data-palco] > * {
+    animation:
+      cena-chega var(--etapa-campos) cubic-bezier(0.16, 1, 0.3, 1) calc(var(--ordem, 0) * 30ms) backwards,
+      cena-carrega calc(var(--etapa-campos) + var(--ordem, 0) * 80ms) linear backwards,
+      cena-revela 520ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--etapa-campos) + var(--ordem, 0) * 80ms) backwards;
+  }
+  [data-palco] > :nth-child(2) { --ordem: 1; }
+  [data-palco] > :nth-child(3) { --ordem: 2; }
+  [data-palco] > :nth-child(4) { --ordem: 3; }
+  [data-palco] > :nth-child(5) { --ordem: 4; }
+  [data-palco] > :nth-child(6) { --ordem: 5; }
+  [data-palco] > :nth-child(7) { --ordem: 6; }
+  [data-palco] > :nth-child(8) { --ordem: 7; }
+  [data-palco] > :nth-child(n+9) { --ordem: 8; }
+  @supports (animation-timeline: view()) {
+    .imersao[data-cena][data-palco] > section[aria-label], .imersao[data-cena] [data-palco] > section[aria-label] {
+      animation:
+        zona-chega linear both, zona-dissolve linear forwards,
+        cena-chega var(--etapa-campos) cubic-bezier(0.16, 1, 0.3, 1) backwards,
+        cena-carrega calc(var(--etapa-campos) + var(--ordem, 0) * 80ms) linear backwards,
+        cena-revela 520ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+      animation-timeline: view(), view(), auto, auto, auto;
+      animation-range: entry 0% entry 55%, exit 45% exit 100%, normal, normal, normal;
+      animation-delay: 0s, 0s, calc(var(--ordem, 0) * 30ms), 0s, calc(var(--etapa-campos) + var(--ordem, 0) * 80ms);
+    }
+  }
+  /* O RITMO DA CASA (cena.ts): tudo cresce em velocidade constante, com um cometa na
+     frente. Atravessar um gráfico leva a --travessia (o passo dos doze meses da Rota do
+     ano); a barra leva a fração dela que vai encher (--lava-dur, da BarraLava). */
+  .imersao:not([data-cena]) .lava { animation: none; }
+  :is(.imersao[data-cena], .folha-miolo) .lava {
+    animation-duration: var(--lava-dur, var(--travessia));
+    animation-timing-function: linear;
+    animation-delay: var(--espera-do-grafico);
+  }
+  :is(.imersao[data-cena], .folha-miolo) .lava-cabeca {
+    display: block;
+    animation: lava-cabeca-anda var(--lava-dur, var(--travessia)) linear var(--espera-do-grafico) both,
+               cometa-acende-e-some var(--lava-dur, var(--travessia)) linear var(--espera-do-grafico) both;
+  }
+  :is(.imersao[data-cena], .folha-miolo) .curva-de-lava { animation: curva-revela var(--travessia) linear var(--espera-do-grafico) both; }
+  :is(.imersao, .folha-miolo) .curva-de-lava .lava-curva { animation: none; }
+  /* a varredura é das roscas; o relógio do ciclo cresce órbita por órbita (abaixo): sob o
+     disco do miolo que a varredura deixa à mostra, a órbita de dentro nascia pronta */
+  :is(.imersao[data-cena], .folha-miolo) :has(> .lava-fatia:not(.lava-orbita)) {
+    -webkit-mask: conic-gradient(#000 var(--varre), transparent 0), radial-gradient(circle closest-side, #000 54%, transparent 55%);
+    mask: conic-gradient(#000 var(--varre), transparent 0), radial-gradient(circle closest-side, #000 54%, transparent 55%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+    animation: rosca-varre var(--travessia) linear var(--espera-do-grafico) both;
+  }
+  :is(.imersao, .folha-miolo) .lava-fatia { animation: none; }
+  /* O RELÓGIO NASCE DO ESCURO (13/12): cada órbita cresce do fechamento ao vencimento na
+     velocidade da casa (a volta inteira é a --travessia; o arco leva a fração dele), com a
+     cabeça de luz na frente; o anel do vencimento acende quando a lava chega nele, e o
+     ponteiro do hoje acende por último, quieto, quando a última órbita pousa (--pouso). */
+  /* backwards e não both: terminado o crescimento, o --orbita volta aos 360deg da base e o
+     min() da máscara segue o arco do mês que estiver na tela; segurar o fim prenderia o
+     tamanho do arco da entrada, e a troca de mês cortaria o arco antes do vencimento */
+  :is(.imersao[data-cena], .folha-miolo) .lava-fatia.lava-orbita {
+    animation: orbita-cresce calc(var(--travessia) * var(--fracao)) linear calc(var(--espera-do-grafico) + var(--atraso, 0ms)) backwards;
+  }
+  :is(.imersao[data-cena], .folha-miolo) .orbita-cabeca {
+    display: block;
+    animation:
+      orbita-cabeca-gira calc(var(--travessia) * var(--fracao)) linear calc(var(--espera-do-grafico) + var(--atraso, 0ms)) both,
+      cometa-acende-e-some calc(var(--travessia) * var(--fracao)) linear calc(var(--espera-do-grafico) + var(--atraso, 0ms)) both;
+  }
+  :is(.imersao[data-cena], .folha-miolo) .orbita-fim {
+    transform-box: fill-box; transform-origin: center;
+    animation: orbita-fim-acende 420ms cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--espera-do-grafico) + var(--atraso, 0ms) + var(--travessia) * var(--fracao)) both;
+  }
+  :is(.imersao[data-cena], .folha-miolo) .ponteiro-acende {
+    animation: ponteiro-acende 280ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--espera-do-grafico) + var(--pouso, 0ms)) both;
+  }
+  /* A TROCA DE MÊS DESLIZA (13/12, "tudo tem que respirar e fluir conectando algo a outra
+     coisa"). Transição, e não keyframe: tocar vários meses seguidos retoma do meio em vez
+     de recomeçar do zero. Mesma curva e mesmo tempo dos números que contam (900ms, saída
+     exponencial), para a tela inteira se mover como uma coisa só: a lava do relógio e das
+     roscas escorre para a posição nova, o anel do vencimento e o ponteiro correm pela
+     órbita, e os marcadores das barras acompanham a lava (que já deslizava). */
+  :is(.imersao, .folha-miolo) .lava-fatia.lava-orbita {
+    transition: --orbita-de var(--troca) var(--troca-curva), --orbita-arco var(--troca) var(--troca-curva),
+      --r-dentro var(--troca) var(--troca-curva), --r-fora var(--troca) var(--troca-curva), opacity 200ms ease;
+  }
+  :is(.imersao, .folha-miolo) .lava-fatia:not(.lava-orbita) {
+    transition: --fatia-de var(--troca) var(--troca-curva), --fatia-ate var(--troca) var(--troca-curva), opacity 200ms ease;
+  }
+  :is(.imersao, .folha-miolo) .orbita-marco { transition: transform var(--troca) var(--troca-curva); }
+  :is(.imersao, .folha-miolo) .relogio-ponteiro { transition: transform var(--troca) var(--troca-curva), opacity 400ms ease; }
+  :is(.imersao, .folha-miolo) :is(.lava-limite, .lava-hoje) { transition: left 700ms cubic-bezier(0.23, 1, 0.32, 1); }
+  /* e a tela respira: o mês novo nasce levemente embaçado e entra em foco, o que esconde a
+     troca do que não desliza (curvas de 28 a 31 dias, listas que reordenam, textos). "a" e
+     "b" se alternam no MainLayout (e na régua, para o fio de luz) e o CSS reinicia a cada
+     toque. */
+  .imersao[data-troca="a"][data-palco], .imersao[data-troca="a"] [data-palco] { animation: troca-respira-a 520ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .imersao[data-troca="b"][data-palco], .imersao[data-troca="b"] [data-palco] { animation: troca-respira-b 520ms cubic-bezier(0.16, 1, 0.3, 1); }
+  /* o fio de luz da troca corre a borda de baixo da régua, que está sempre na tela (no
+     alto do `main` ele passava escondido com a página rolada) */
+  .regua-celular::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: linear-gradient(90deg, transparent, hsl(var(--tint-cyan) / .9) 35%, hsl(var(--primary)) 60%, transparent) no-repeat;
+    background-size: 45% 100%;
+    background-position: -80% 0;
+    filter: drop-shadow(0 0 6px hsl(var(--primary) / .7));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .regua-celular[data-troca="a"]::after { animation: cometa-da-troca-a 900ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+  .regua-celular[data-troca="b"]::after { animation: cometa-da-troca-b 900ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+  /* a fatia que aparece no mês novo abre do zero, enquanto as vizinhas abrem espaço */
+  @starting-style {
+    :is(.imersao, .folha-miolo) .lava-fatia:not(.lava-orbita) { --fatia-ate: var(--fatia-de); }
+  }
+  .imersao::before {
+    content: "";
+    position: absolute; left: 0; right: 0; top: -10px; height: 2px;
+    border-radius: 2px;
+    /* o brilho corre por dentro da faixa (background-position), e a faixa nunca sai da
+       tela: um transform deixaria o fio parado além da borda e criaria rolagem lateral,
+       que a trava de rolagem das folhas transforma em página espremida */
+    background: linear-gradient(90deg, transparent, hsl(var(--tint-cyan) / .9) 35%, hsl(var(--primary)) 60%, transparent) no-repeat;
+    background-size: 45% 100%;
+    background-position: -80% 0;
+    filter: drop-shadow(0 0 6px hsl(var(--primary) / .7));
+    opacity: 0;
+    animation: cometa-da-rota 900ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    pointer-events: none;
+    z-index: 5;
+  }
+}
+.imersao, .folha-miolo { --travessia: 2800ms; --troca: 900ms; --troca-curva: cubic-bezier(0.16, 1, 0.3, 1); }
+.imersao { position: relative; }
+/* a espera é declarada em cada zona do palco, onde o --ordem existe: declarada só no
+   .imersao, o var() se resolveria lá em cima, com a ordem 0, para a tela inteira */
+.imersao { --etapa-campos: 620ms; }
+.imersao, .imersao [data-palco] > *, .imersao[data-palco] > * { --espera-do-grafico: calc(var(--etapa-campos) + var(--ordem, 0) * 80ms + 360ms); }
+.folha-miolo { --espera-do-grafico: 380ms; }
+/* a cabeça de luz da barra: uma faixa do tamanho do tubo que anda até o fim da lava,
+   com o ponto de luz na borda da frente; só existe no celular */
+.lava-cabeca { display: none; position: absolute; inset: 0; pointer-events: none; }
+.lava-cabeca::after {
+  content: "";
+  position: absolute; right: -5px; top: 50%;
+  width: 10px; height: 10px; margin-top: -5px;
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 0 10px 3px hsl(var(--primary) / .75);
+}
+@keyframes lava-cabeca-anda {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(calc(var(--ate, 100%) - 100%)); }
+}
+@keyframes cometa-acende-e-some {
+  0% { opacity: 0; } 6% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; }
+}
+@property --varre { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+@keyframes rosca-varre { from { --varre: 0deg; } to { --varre: 360deg; } }
+/* o quanto da órbita já cresceu; fora da cena vale a volta inteira e o min() da máscara
+   devolve o arco todo */
+@property --orbita { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+@keyframes orbita-cresce { from { --orbita: 0deg; } to { --orbita: var(--orbita-arco); } }
+@keyframes orbita-cabeca-gira {
+  from { transform: rotate(var(--orbita-de)); }
+  to   { transform: rotate(var(--orbita-ate)); }
+}
+@keyframes orbita-fim-acende {
+  from { opacity: 0; transform: scale(.3); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ponteiro-acende { from { opacity: 0; } }
+/* as medidas das órbitas e das fatias viram tipos de verdade para poderem deslizar na troca
+   de mês; sem o registro, o navegador troca a máscara num salto */
+@property --orbita-de { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --orbita-arco { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --r-dentro { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --r-fora { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --fatia-de { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --fatia-ate { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* anel do vencimento e ponteiro giram em volta do centro do relógio (no SVG a origem
+   padrão do transform é o canto, não o centro) */
+.orbita-marco, .relogio-ponteiro { transform-box: view-box; transform-origin: 50% 50%; }
+.relogio-ponteiro[data-oculto] { opacity: 0; }
+@keyframes troca-respira-a { from { filter: blur(2px) saturate(.75); opacity: .7; } }
+@keyframes troca-respira-b { from { filter: blur(2px) saturate(.75); opacity: .7; } }
+@keyframes cometa-da-troca-a {
+  0%   { background-position: -80% 0; opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { background-position: 180% 0; opacity: 0; }
+}
+@keyframes cometa-da-troca-b {
+  0%   { background-position: -80% 0; opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { background-position: 180% 0; opacity: 0; }
+}
+/* a órbita do relógio: a mesma lava da rosca, recortada em anel (raios da órbita) e no arco
+   que cresce a partir do fechamento; as medidas chegam por variável do style, e a máscara
+   fica aqui para o mask-composite nunca ser desfeito por uma regravação do atalho */
+.lava-fatia.lava-orbita {
+  mask:
+    radial-gradient(circle closest-side, transparent calc(var(--r-dentro) - 0.4%), #000 var(--r-dentro), #000 var(--r-fora), transparent calc(var(--r-fora) + 0.4%)),
+    conic-gradient(from var(--orbita-de), #000 0deg min(var(--orbita), var(--orbita-arco)), transparent 0);
+  mask-composite: intersect;
+}
+/* a cabeça de luz da órbita: o quadrado inteiro gira em volta do centro e o ponto mora no
+   meio da faixa da órbita, no alto; só existe no celular, como a da barra */
+.orbita-cabeca { display: none; position: absolute; inset: 0; pointer-events: none; }
+.orbita-cabeca::after {
+  content: "";
+  position: absolute; left: 50%; top: calc(50% - var(--raio));
+  width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--lava-cor) 75%, transparent);
+  /* o pai acende e apaga a cabeça (cometa-acende-e-some); aqui mora o apagado da órbita */
+  opacity: var(--apagada, 1);
+}
+@keyframes cena-chega {
+  from { opacity: 0; transform: translateY(14px) scale(.99); }
+  to   { opacity: 1; transform: none; }
+}
+/* o brilho de carregamento: uma faixa mais clara corre pela zona embaçada */
+@keyframes cena-carrega {
+  from { -webkit-mask-image: linear-gradient(100deg, #0009 30%, #000 50%, #0009 70%); mask-image: linear-gradient(100deg, #0009 30%, #000 50%, #0009 70%);
+         -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to   { -webkit-mask-image: linear-gradient(100deg, #0009 30%, #000 50%, #0009 70%); mask-image: linear-gradient(100deg, #0009 30%, #000 50%, #0009 70%);
+         -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-position: -60% 0; mask-position: -60% 0; }
+}
+@keyframes cena-revela {
+  from { filter: blur(9px) saturate(.35); }
+  to   { filter: blur(0) saturate(1); }
+}
+@keyframes curva-revela {
+  from { clip-path: inset(-24px 100% -24px -24px); }
+  to   { clip-path: inset(-24px -24px -24px -24px); }
+}
+@keyframes cometa-da-rota {
+  0%   { background-position: -80% 0; opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { background-position: 180% 0; opacity: 0; }
+}
+/* o carregamento de verdade: a marca respira e os ossos brilham na cor da casa */
+.carregando-marca { display: none; }
+.imersao .carregando-marca { display: flex; }
+.imersao .carregando-marca img { animation: marca-respira 1.6s ease-in-out infinite alternate; }
+@keyframes marca-respira { from { opacity: .25; filter: blur(.6px); } to { opacity: .9; filter: blur(0); } }
+.imersao .osso {
+  background: linear-gradient(90deg,
+    hsl(var(--card-hover)) 25%, hsl(var(--primary) / .12) 37%, hsl(var(--card-hover)) 63%);
+  background-size: 400% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .imersao .carregando-marca img { animation: none; opacity: .8; }
+}
+
+/* ===== O POTINHO DE LAVA (Fase 1b, 13/12) =====
+   A bolinha da cor de referência (ao lado do nome de cada budget no "ainda dá pra
+   gastar") no mesmo estilo da barra: lava opaca e viva, bonita e não tão chamativa.
+   Um potinho de vidro com a cor da referência, duas bolhas que giram devagar por dentro e
+   o reflexo de cima. `.ponto-lava` em qualquer lugar; `.ponto-de-cor` (legenda das
+   roscas, peça do computador também) só vira lava no celular. */
+.ponto-lava,
+.imersao .ponto-de-cor {
+  --lc: var(--lava-cor, hsl(var(--primary)));
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  border-radius: 999px !important;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--lc) 88%, black), color-mix(in srgb, var(--lc) 62%, transparent)) !important;
+  opacity: .9;
+  box-shadow: 0 0 5px -1px color-mix(in srgb, var(--lc) 55%, transparent), inset 0 0 0 .5px hsl(0 0% 100% / .12);
+}
+.ponto-lava::before,
+.imersao .ponto-de-cor::before {
+  content: "";
+  position: absolute; inset: -70%;
+  background:
+    radial-gradient(26% 26% at 32% 40%, color-mix(in srgb, var(--lc) 70%, white) 35%, transparent 72%),
+    radial-gradient(24% 24% at 68% 64%, var(--lc) 40%, transparent 74%);
+  filter: blur(.8px);
+  animation: lava-gira 8s linear infinite;
+}
+.ponto-lava::after,
+.imersao .ponto-de-cor::after {
+  content: "";
+  position: absolute; inset: 0 0 50% 0;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(180deg, hsl(0 0% 100% / .32), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ponto-lava::before, .imersao .ponto-de-cor::before { animation: none; }
+}
+
+/* ===== O CARTÃO DO CÉU (cabeçalho do Início no celular, direção C escolhida em 15/12) =====
+   A saudação e o saldo viram um pedaço do céu do app: noite azul, estrelas e uma aurora que
+   respira devagar, como o céu já faz. É o mesmo cartão nos quatro temas; o tema entra pelo
+   anel de foco, na cor do botão +.
+   O CARTÃO É UM TEMA LOCAL: ele redefine os tokens, e o que mora dentro dele (o olho, os chips
+   das contas, o avatar, a máscara do valor oculto) se repinta sozinho, sem classe de cor nova
+   nos componentes. A cor do texto vai explícita porque o filho herda a cor já calculada no
+   body, e não o token. */
+.cartao-do-ceu {
+  --foreground: 40 20% 97%;
+  --muted-foreground: 226 40% 84%;
+  --card: 229 30% 18%;
+  --card-elevated: 229 30% 23%;
+  --border: 229 26% 28%;
+  --ring: var(--acao-mais);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 16px 16px 18px;
+  border-radius: 20px;
+  color: hsl(var(--foreground));
+  box-shadow: 0 16px 32px -20px hsl(232 60% 4% / .75);
+  background:
+    radial-gradient(1.5px 1.5px at 14% 24%, hsl(0 0% 100% / .8), transparent 60%),
+    radial-gradient(1.2px 1.2px at 38% 9%, hsl(0 0% 100% / .6), transparent 60%),
+    radial-gradient(1.6px 1.6px at 61% 33%, hsl(0 0% 100% / .7), transparent 60%),
+    radial-gradient(1.2px 1.2px at 86% 62%, hsl(0 0% 100% / .6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 7% 58%, hsl(0 0% 100% / .55), transparent 60%),
+    radial-gradient(1.2px 1.2px at 47% 70%, hsl(0 0% 100% / .5), transparent 60%),
+    radial-gradient(1.2px 1.2px at 74% 12%, hsl(0 0% 100% / .6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 93% 88%, hsl(0 0% 100% / .5), transparent 60%),
+    hsl(232 38% 11%);
+}
+/* A AURORA É MENTA, VIOLETA E CIANO, e não o limão: limão apagado sobre a noite vira oliva.
+   A cortina de menta corre o alto, onde mora o olho; a saudação e o saldo caem onde a luz
+   já baixou. */
+.cartao-do-ceu::before {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 85% 0%, hsl(165 85% 55% / .62), transparent 65%),
+    radial-gradient(90% 80% at 8% 12%, hsl(268 85% 62% / .42), transparent 70%),
+    radial-gradient(80% 70% at 100% 100%, hsl(190 90% 55% / .4), transparent 70%);
+  animation: aurora-respira 9s ease-in-out infinite alternate;
+}
+@keyframes aurora-respira { from { opacity: .78; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao-do-ceu::before { animation: none; }
+}

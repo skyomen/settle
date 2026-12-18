@@ -1,0 +1,58 @@
+/* A ENTRADA DO MODO NUVEM (Fase 2). Mora aqui, e não no index.css, porque só o pedaço da
+   nuvem (RaizDaNuvem, carregado sob demanda) a importa: o build da 4599 nem recebe estas
+   regras. CSS puro, sem @layer: este arquivo não passa pelas diretivas do Tailwind.
+
+   DIREÇÃO FOLHA: a cena começa onde o splash do PWA parou. O ícone parte do meio da tela
+   (--do-splash, medido no componente) e sobe para o céu; a folha sobe de baixo na curva de
+   gaveta do iOS, em 500 ms (o teto de uma gaveta), logo atrás; o nome aparece quando o
+   ícone já está quase no lugar, e o miolo da folha surge em cascata, um degrau da casa
+   (80 ms) por peça, como o miolo de toda folha (folha-surge, index.css). Tudo vale só na
+   chegada do celular (.imersao[data-cena]); quem pede menos movimento recebe a tela pronta. */
+@media (prefers-reduced-motion: no-preference) {
+  /* a folha parte de fora da tela: sem isto ela abriria rolagem durante a subida */
+  .entrada-raiz.imersao[data-cena] { overflow: clip; }
+  .imersao[data-cena] .entrada-icone {
+    animation: folha-icone-sobe 980ms cubic-bezier(0.22, 1, 0.36, 1) 140ms backwards;
+  }
+  .imersao[data-cena] .entrada-nome { animation: folha-surge 520ms cubic-bezier(0.23, 1, 0.32, 1) 620ms backwards; }
+  .imersao[data-cena] .entrada-folha {
+    animation: folha-sobe 500ms cubic-bezier(0.32, 0.72, 0, 1) 260ms backwards;
+  }
+  .imersao[data-cena] .entrada-peca {
+    animation: folha-surge 520ms cubic-bezier(0.23, 1, 0.32, 1) calc(620ms + var(--peca, 0) * 80ms) backwards;
+  }
+  p.entrada-peca { --peca: 1; }
+  div.entrada-peca { --peca: 2; }
+
+  /* O RÓTULO DO BOTÃO troca desfocando: o "Abrindo o Google…" nasce de um fio de desfoque,
+     e não num salto seco. Só quando o estado muda (data-trocou), nunca na chegada da tela. */
+  .entrada-rotulo[data-trocou] { animation: entrada-rotulo 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+
+  /* o cometa da rota (index.css) nasce a 10 px acima da .imersao: no app ele corre sob o
+     cabeçalho, aqui ficava fora da tela. Desce para o alto do céu, abaixo da barra de status */
+  .entrada-raiz.imersao::before { top: max(0.5rem, env(safe-area-inset-top)); }
+}
+/* parte do meio da tela, onde o splash do Android deixa o ícone, já inteiro (nada nasce do
+   zero), e assenta no céu */
+@keyframes folha-icone-sobe {
+  from { transform: translate(var(--do-splash, 0px)); }
+}
+@keyframes folha-sobe {
+  from { transform: translateY(100%); }
+}
+@keyframes entrada-rotulo {
+  from { opacity: 0; filter: blur(3px); transform: translateY(2px); }
+}
+
+/* CELULAR DEITADO (abaixo de lg, com pouca altura): empilhado como no celular em pé, o céu
+   sozinho comia a primeira tela e o botão ficava embaixo da dobra (844x390: de 367 a 419 px).
+   O céu vira uma linha, ícone ao lado do nome, e a folha aperta o miolo. */
+@media (max-width: 1023px) and (max-height: 480px) {
+  .entrada-raiz .entrada-ceu { flex-direction: row; gap: 1rem; padding-top: max(1rem, env(safe-area-inset-top)); padding-bottom: 1rem; }
+  .entrada-raiz .entrada-icone { width: 56px; height: 56px; border-radius: 14px; }
+  .entrada-raiz .entrada-nome img { height: 24px; }
+  /* o miolo na coluna de 440 px do tablet também abaixo de 768 (740x360): sem ela o botão ia a 692 px */
+  .entrada-raiz .entrada-folha { padding-top: 1.25rem; padding-inline: max(1.5rem, calc(50% - 220px)); }
+  .entrada-raiz .entrada-folha h1 { font-size: 26px; }
+  .entrada-raiz div.entrada-peca { margin-top: 1.25rem; }
+}

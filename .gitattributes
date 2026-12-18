@@ -1,0 +1,7 @@
+# Fim de linha sadio entre máquinas diferentes (Windows, Mac, Linux):
+# o git normaliza para LF no repositório e cada um trabalha como preferir.
+* text=auto
+*.png binary
+*.jpg binary
+*.ico binary
+*.pfx binary

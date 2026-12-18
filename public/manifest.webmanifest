@@ -1,0 +1,19 @@
+{
+  "name": "Settle",
+  "short_name": "Settle",
+  "description": "Suas contas, resolvidas. Seu plano, mês a mês: o que entra, o que sai, o que sobra e onde o dinheiro está.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#091C24",
+  "theme_color": "#091C24",
+  "icons": [
+    { "src": "/icone-settle.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

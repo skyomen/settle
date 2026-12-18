@@ -1,19 +1,80 @@
-# Dependências
-node_modules/
-
-# Build do Next.js
-.next/
-out/
-
-# Variáveis de ambiente — NUNCA commitar segredos
-.env
-.env.*
-!.env.example
-
-# Logs e sistema
+# Logs
+logs
 *.log
-.DS_Store
-Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# Prisma
-prisma/*.db
+node_modules
+__pycache__/
+dist
+dist-ssr
+dist-*/
+*.local
+*.tsbuildinfo
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+public/dados-outliers.json
+public/dados-visor.json
+coverage*/
+
+# Artefatos de QA por PADRAO, valendo para qualquer onda, passada ou futura
+# (chega de enumerar onda por onda). Os scripts qa/*.cjs ficam versionados;
+# prints, relatorios e a saida da auditoria interativa nao entram no git.
+qa/shots*/
+qa/*.png
+qa/relatorio*.json
+qa/downloads*/
+qa/audit/
+
+# ── DADOS PRIVADOS: nunca entram no GitHub ──────────────────────────
+# public/dados-outliers.json (a ponte viva) ja esta ignorado la em cima.
+# Fixtures golden dos testes: copia byte a byte do estado real.
+# Num clone limpo elas nao existem e esta tudo bem: o vitest.config
+# detecta a ausencia e pula as suites golden (ver README).
+#
+# AS DUAS GRAFIAS FICAM IGNORADAS, a nova e a de antes do rename
+# "Visor -> Outliers" (07/08). Renomear so a entrada do ignore deixou o
+# arquivo REAL do dono, que segue com o nome velho no disco dele,
+# desprotegido: um `git add .` publicaria as financas da familia num repo
+# com colaborador. Ignorar um nome que ninguem mais cria nao custa nada;
+# a linha que falta custa caro uma vez so.
+src/test/dados-outliers-baseline.json
+src/test/dados-visor-baseline.json
+src/test/regra-de-ouro-baseline.json
+src/test/fixtures/estado-real-backup.json
+# Recibos históricos privados: expectativas congeladas, nunca copiadas para fonte.
+src/test/fixtures/reserva-budget.expectativas-privadas.json
+dados-outliers-backup*.json
+dados-visor-backup*.json
+# O ARQUIVO DO PLANO EM QUALQUER PASTA (08/08). O backup deixou de se chamar
+# "dados-outliers-backup.json" e passou a usar o mesmo nome do arquivo vivo,
+# `dados-outliers.json`, porque eram dois nomes para o mesmo conteudo e ninguem
+# sabia mais em qual o app gravava. So que a linha 27 protege esse nome APENAS
+# dentro de public/: salvo na raiz, ou em qualquer subpasta, ele entraria num
+# `git add .` sem pedir licenca. Estas duas linhas fecham o buraco que o rename
+# abriu. A grafia velha fica ignorada tambem, para quem ja tem o arquivo no disco.
+dados-outliers.json
+**/dados-outliers.json
+# o exemplo publico e ficticio e CONTINUA versionado (public/dados-outliers.exemplo.json):
+# o nome dele nao casa com os padroes acima.
+
+# ── Processo interno com números financeiros reais: fica fora do repo ───
+docs/superpowers/
+GATE.md
+PROMPT LOVABLE*.md
+SPEC - *.md
+
+# Worktrees dos subagentes (Claude Code): cada um é uma cópia do repo, nunca entra no git
+.claude/worktrees/
