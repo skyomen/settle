@@ -65,7 +65,7 @@ function diaDeHoje(estado: ReturnType<typeof useOutliers>["estado"], mi: number)
 /** Toggle por pessoa conectada: nome real de quem conectou + Todas. */
 function TogglePessoas({ pessoa, aoMudar }: { pessoa: string; aoMudar: (p: string) => void }) {
   const { doBanco } = useOutliers();
-  const titulares = doBanco?.bruto.titulares ?? [];
+  const titulares = doBanco?.bruto?.titulares ?? [];
   if (titulares.length === 0) return null;
   const opcoes = [...titulares.map(t => ({ id: t.id, nome: t.nome.split(/\s+/)[0] })), { id: "todas", nome: "Todas" }];
   return (
@@ -90,7 +90,7 @@ function TogglePessoas({ pessoa, aoMudar }: { pessoa: string; aoMudar: (p: strin
 function useDaPessoa(pessoa: string) {
   const { estado, doBanco } = useOutliers();
   return useMemo(() => {
-    if (pessoa === "todas" || !doBanco) return null;
+    if (pessoa === "todas" || !doBanco?.bruto) return null;
     const itens = new Set(doBanco.bruto.itens.filter(i => i.titular_id === pessoa).map(i => i.item_id));
     const contasBanco = new Set(doBanco.bruto.contas.filter(c => itens.has(c.item_id)).map(c => c.id));
     const contas = new Set<string>(), cartoes = new Set<string>();

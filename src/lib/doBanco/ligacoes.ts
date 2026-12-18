@@ -234,6 +234,16 @@ export function ligar(
  */
 export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco, agora: string): EstadoOutliers {
   let atual = estado;
+  // Cartão ligado sem fechamento/vencimento recebe os dias da fatura mais recente
+  // do banco: sem eles o mês-alvo erra e a fatura soma o ciclo errado.
+  for (const f of [...bruto.faturas].sort((a,b)=>b.vencimento.localeCompare(a.vencimento))) {
+    const para = ligacaoValida(atual, f.conta_id)?.para;
+    if (para?.tipo !== "cartao") continue;
+    const vence = Number(f.vencimento.slice(8,10));
+    const fecha = f.fechamento ? Number(f.fechamento.slice(8,10)) : undefined;
+    atual = { ...atual, cartoes: atual.cartoes.map(c => c.nome === para.id && (!c.vence || (fecha && !c.fecha))
+      ? { ...c, vence: c.vence ?? vence, ...(fecha && !c.fecha ? { fecha } : {}) } : c) };
+  }
   for (const p of proporLigacoes(atual, bruto)) {
     if (p.confirmada) continue;
     if (p.para && p.para.tipo !== "ignorar") {
@@ -247,7 +257,8 @@ export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco
       let nome = base;
       if (atual.cartoes.some(c => c.nome === nome)) nome = `${base}${conta.final ? ` ··${conta.final}` : titular ? ` ${titular}` : ""}`;
       if (atual.cartoes.some(c => c.nome === nome)) nome = `${nome} ${conta.id.slice(0, 4)}`;
-      atual = { ...atual, cartoes: [...atual.cartoes, { nome, marca: base, cor: "var(--primary)", ...(conta.limite ? { limite: conta.limite } : {}) }] };
+      const fatura = bruto.faturas.filter(f => f.conta_id === conta.id).sort((a,b)=>b.vencimento.localeCompare(a.vencimento))[0];
+      atual = { ...atual, cartoes: [...atual.cartoes, { nome, marca: base, cor: "var(--primary)", ...(conta.limite ? { limite: conta.limite } : {}), ...(fatura ? { vence: Number(fatura.vencimento.slice(8,10)), ...(fatura.fechamento ? { fecha: Number(fatura.fechamento.slice(8,10)) } : {}) } : {}) }] };
       atual = ligar(atual, [{ contaDoBanco: conta.id, para: { tipo: "cartao", id: nome } }], agora);
     } else {
       const id = `banco-${conta.id}`;

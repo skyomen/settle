@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Home, Telescope, Repeat2, Landmark, ListOrdered, Target, PiggyBank, Users,
-  Presentation, Settings, PanelLeftClose, PanelLeftOpen, ShieldAlert, X, Menu, LucideIcon, Plus, UserRound,
+  Presentation, Settings, CreditCard, PanelLeftClose, PanelLeftOpen, ShieldAlert, X, Menu, LucideIcon, Plus, UserRound,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { abrirLancamento } from "@/components/outliers/QuickAdd";
@@ -35,6 +35,7 @@ const ATOS: { rotulo: string; itens: ItemNav[] }[] = [
     itens: [
       { para: "/", rotulo: "Visão Geral", Icone: Home },
       { para: "/lancamentos", rotulo: "Lançamentos", Icone: ListOrdered },
+      { para: "/contas-cartoes", rotulo: "Cartões", Icone: CreditCard },
     ],
   },
   {

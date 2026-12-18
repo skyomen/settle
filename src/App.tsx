@@ -92,7 +92,7 @@ const App = ({ armazenamento, fonteDoBanco, daNuvem }: { armazenamento?: Armazen
               {/* PATRIMÔNIO (spec 31/07, item 1): "quanto a gente tem", ao lado do
                   "quanto vai sobrar" que a rota de cima já responde. */}
               <Route path="/patrimonio" element={<PatrimonioPage />} />
-              <Route path="/contas-cartoes" element={<Navigate to="/configuracoes" replace />} />
+              <Route path="/contas-cartoes" element={<ContasCartoesPage />} />
               <Route path="/parcelas" element={<ParcelasPage />} />
               <Route path="/metas" element={<MetasPage />} />
               <Route path="/budgets" element={<BudgetsPage />} />
