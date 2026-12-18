@@ -34,6 +34,8 @@ import ChecklistMes from "@/components/outliers/ChecklistMes";
 import WizardFechamento from "@/components/outliers/WizardFechamento";
 import ImportarExtrato from "@/components/outliers/ImportarExtrato";
 import { iniciaisDoPlano } from "@/components/layout/MainLayout";
+import { useContaDaNuvem } from "@/components/nuvem/sessao";
+import { fotoGuardada } from "@/pages/PerfilPage";
 import {
   Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
 } from "@/components/ui/sheet";
@@ -121,9 +123,11 @@ function LinkDaSecao({ para, children }: { para: string; children: ReactNode }) 
 
 function Dinheiro({ mi }: { mi: number }) {
   const { estado } = useOutliers();
-  const nome = (estado.config.nome ?? "").trim();
-  // a saudação chama pelo primeiro nome do plano: "Marina & Leo" vira "Olá, Marina"
-  const primeiro = nome.match(/[^\s&+]+/)?.[0];
+  const conta = useContaDaNuvem();
+  // nome e foto vêm do login Google, nunca do nome dado ao plano no cadastro inicial
+  const nome = (conta?.nome ?? "").trim();
+  const foto = fotoGuardada() || conta?.foto || null;
+  const primeiro = nome.split(/\s+/)[0];
   const d = useMemo(() => dinheiroNoInicio(estado, mi), [estado, mi]);
   const resto = restoDoSaldo(d.naoClassificado);
   // o sinal vai antes do R$, nunca entre ele e o número
@@ -136,10 +140,11 @@ function Dinheiro({ mi }: { mi: number }) {
           noite com aurora, igual nos quatro temas. A pele mora no index.css. */}
       <div className="cartao-do-ceu">
         <header className="flex items-center gap-3">
-          <span aria-hidden
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card-elevated text-sm font-semibold">
-            {iniciaisDoPlano(nome) || "O"}
-          </span>
+          {foto
+            ? <img src={foto} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-primary/40" />
+            : <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card-elevated text-sm font-semibold">
+                {iniciaisDoPlano(nome) || "S"}
+              </span>}
           <div className="min-w-0 flex-1">
             <p className="break-words text-[20px] font-semibold leading-tight tracking-[-0.02em]">{primeiro ? `Olá, ${primeiro}` : "Olá"}</p>
             <p className="mt-0.5 txt-micro text-muted-foreground">{maiuscula(mesLongo(estado, mi))}</p>

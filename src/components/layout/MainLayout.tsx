@@ -17,6 +17,8 @@ import { AvisoHorizonteFixo } from "@/components/outliers/AvisoHorizonteFixo";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useOutliers } from "@/contexts/OutliersContext";
+import { useContaDaNuvem } from "@/components/nuvem/sessao";
+import { fotoGuardada } from "@/pages/PerfilPage";
 import { MemoriaNavegacaoProvider } from "@/contexts/MemoriaNavegacaoProvider";
 import { useBackup } from "@/hooks/useBackup";
 import { baixarBackup } from "@/lib/backup";
@@ -279,7 +281,9 @@ export function MainLayout() {
       setErroCopia("Não foi possível baixar a cópia. Tente novamente mantendo esta página aberta.");
     }
   };
-  const nomeDoPlano = (estado.config.nome ?? "").trim();
+  const contaGoogle = useContaDaNuvem();
+  const nomeDoPlano = (contaGoogle?.nome ?? "").trim();
+  const fotoGoogle = fotoGuardada() || contaGoogle?.foto || null;
   const iniciais = iniciaisDoPlano(nomeDoPlano);
 
   useEffect(() => {
@@ -351,12 +355,11 @@ export function MainLayout() {
               O "100% no seu navegador" saiu daqui: repetia em letra miúda, em toda tela, o
               que a Configurações já diz por extenso e com card próprio. */}
           {iniciais && (
-            <ComDica ativa={colapsada} rotulo={nomeDoPlano || "Plano sem nome"}>
+            <ComDica ativa={colapsada} rotulo={nomeDoPlano || "Seu perfil"}>
               <div className={cn("flex items-center gap-2.5", !colapsada && "w-full")}>
-                <span aria-hidden
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[hsl(var(--tint-violet)/0.25)] txt-secundario font-semibold text-foreground ring-2 ring-sidebar">
-                  {iniciais}
-                </span>
+                {fotoGoogle
+                  ? <img src={fotoGoogle} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover ring-2 ring-sidebar" />
+                  : <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[hsl(var(--tint-violet)/0.25)] txt-secundario font-semibold text-foreground ring-2 ring-sidebar">{iniciais}</span>}
                 {!colapsada && nomeDoPlano && (
                   <div className="min-w-0 truncate txt-corpo font-medium leading-tight">{nomeDoPlano}</div>
                 )}

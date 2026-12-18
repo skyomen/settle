@@ -26,7 +26,7 @@ export default function PerfilPage() {
   const [foto, setFoto] = useState<string | null>(fotoGuardada);
   const [aberta, setAberta] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const nome = conta?.nome || estado.config.nome || "Seu perfil";
+  const nome = conta?.nome || "Seu perfil";
   const exibida = foto || conta?.foto || null;
   const iniciais = nome.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase();
 
