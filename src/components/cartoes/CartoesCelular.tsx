@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { RelogioDoCiclo } from "@/components/cartoes/RelogioDoCiclo";
 import { fmtBRLcent } from "@/lib/outliers";
 import { NumeroQueConta } from "@/components/outliers/NumeroQueConta";
+import { FolhaDoItem } from "@/components/outliers/FolhaDoItem";
 
 export interface ItemCartao {
   nome: string;
@@ -101,6 +102,7 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
   embutida?: boolean;
   conexoes?: { usadas: number; total: number };
 }) {
+  const [bandeja, setBandeja] = useState<ItemCartao | null>(null);
   return (
     <div className="pb-2">
       <header className="flex items-center justify-between gap-3">
@@ -161,7 +163,7 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
             <h2 className="eyebrow">Meus cartões</h2>
             {ordem}
           </div>
-          <Carrossel cartoes={cartoes} />
+          <Carrossel cartoes={cartoes} aoClicar={setBandeja} />
         </section>
       )}
 
@@ -177,13 +179,33 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
       <p className="mt-6 txt-micro leading-relaxed text-muted-foreground">
         O saldo consumido é o total bloqueado no limite. Ele é liberado aos poucos, conforme cada fatura é paga. Toque em um cartão para ver o ciclo, a fatura e as parcelas.
       </p>
+
+      {bandeja && (
+        <FolhaDoItem aberta aoFechar={() => setBandeja(null)} titulo={bandeja.nome} cor={bandeja.cor}
+          sub={`${bandeja.rotuloFatura} · ${bandeja.valorTexto}`}
+          visual={<SeloBanco nome={bandeja.nome} tamanho={40} cor={bandeja.corDoGlifo} fundo={bandeja.cor} />}>
+          <div className="space-y-2 px-5 pb-2 pt-4 txt-corpo">
+            <p className="flex justify-between"><span className="text-muted-foreground">Fatura</span><b className="nums">{bandeja.valorTexto}</b></p>
+            <p className="flex justify-between"><span className="text-muted-foreground">Fecha / vence</span><span className="nums">{bandeja.fecha} · {bandeja.vence}</span></p>
+            {bandeja.limite && <p className="flex justify-between"><span className="text-muted-foreground">Limite</span><span className="nums">{bandeja.limite.texto}</span></p>}
+            <p className="flex justify-between"><span className="text-muted-foreground">Parcelamentos</span><span>{bandeja.parcelamentos}</span></p>
+            {bandeja.conta && <p className="flex justify-between"><span className="text-muted-foreground">Conta que paga</span><span>{bandeja.conta}</span></p>}
+            <button type="button" onClick={() => { const f=bandeja.aoAbrir; setBandeja(null); f(); }}
+              className="mt-3 w-full rounded-full bg-brand-gradient py-3 font-semibold text-primary-foreground">
+              Ver lançamentos da fatura
+            </button>
+            {bandeja.aoPagar && <button type="button" onClick={() => { const f=bandeja.aoPagar; setBandeja(null); f?.(); }}
+              className="w-full rounded-full border border-border py-3 font-semibold">Paguei</button>}
+          </div>
+        </FolhaDoItem>
+      )}
     </div>
   );
 }
 
 // ---------- os cartões que deslizam ----------
 
-function Carrossel({ cartoes }: { cartoes: ItemCartao[] }) {
+function Carrossel({ cartoes, aoClicar }: { cartoes: ItemCartao[]; aoClicar: (c: ItemCartao) => void }) {
   const trilho = useRef<HTMLDivElement>(null);
   const [atual, setAtual] = useState(0);
   const aoRolar = () => {
@@ -197,7 +219,7 @@ function Carrossel({ cartoes }: { cartoes: ItemCartao[] }) {
       <div ref={trilho} onScroll={aoRolar} data-testid="carrossel-cartoes"
         className="trilho-cartoes flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-[20px] scrollbar-none">
         {cartoes.map((c, i) => (
-          <FaceDoCartao key={c.nome} c={c} i={i} largura={cartoes.length > 1 ? "w-[calc(100%-44px)]" : "w-full"} />
+          <FaceDoCartao key={c.nome} c={{...c, aoAbrir: () => aoClicar(c)}} i={i} largura={cartoes.length > 1 ? "w-[calc(100%-44px)]" : "w-full"} />
         ))}
       </div>
       {cartoes.length > 1 && (

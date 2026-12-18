@@ -248,6 +248,24 @@ export function ligar(
  * liga nele; senão cria a conta/cartão no plano com o nome do banco e liga. O motor de
  * cálculo não muda: só nasce o cadastro que faltava.
  */
+
+/** cor da marca do banco, igual à aba Cartões antiga */
+function corDaMarcaBanco(nome: string): string {
+  const n = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (n.includes("ultravioleta")) return "var(--bank-nubank-ultravioleta)";
+  if (n.includes("nubank")) return "var(--bank-nubank)";
+  if (n.includes("itau")) return "var(--bank-itau)";
+  if (n.includes("santander")) return "var(--bank-santander)";
+  if (n.includes("bradesco")) return "var(--bank-bradesco)";
+  if (n.includes("neon")) return "var(--bank-neon)";
+  if (n.includes("mercado")) return "var(--bank-mlivre)";
+  if (n.includes("amazon")) return "var(--bank-amazon)";
+  if (n.includes("porto")) return "var(--bank-porto)";
+  if (n.includes("inter")) return "var(--bank-inter)";
+  if (n.includes("btg")) return "var(--bank-btg)";
+  return "var(--bank-conta)";
+}
+
 export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco, agora: string): EstadoOutliers {
   let atual = estado;
   // Ligações já confirmadas com `desde` só-data (a automática antiga) se curam aqui:
@@ -264,7 +282,7 @@ export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco
     const vence = Number(f.vencimento.slice(8,10));
     const fecha = f.fechamento ? Number(f.fechamento.slice(8,10)) : undefined;
     atual = { ...atual, cartoes: atual.cartoes.map(c => c.nome === para.id && (!c.vence || (fecha && !c.fecha))
-      ? { ...c, vence: c.vence ?? vence, ...(fecha && !c.fecha ? { fecha } : {}) } : c) };
+      ? { ...c, cor: c.cor === "var(--primary)" ? corDaMarcaBanco(c.marca ?? c.nome) : c.cor, vence: c.vence ?? vence, ...(fecha && !c.fecha ? { fecha } : {}) } : c) };
   }
   for (const p of proporLigacoes(atual, bruto)) {
     if (p.confirmada) continue;
@@ -280,7 +298,7 @@ export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco
       if (atual.cartoes.some(c => c.nome === nome)) nome = `${base}${conta.final ? ` ··${conta.final}` : titular ? ` ${titular}` : ""}`;
       if (atual.cartoes.some(c => c.nome === nome)) nome = `${nome} ${conta.id.slice(0, 4)}`;
       const fatura = bruto.faturas.filter(f => f.conta_id === conta.id).sort((a,b)=>b.vencimento.localeCompare(a.vencimento))[0];
-      atual = { ...atual, cartoes: [...atual.cartoes, { nome, marca: base, cor: "var(--primary)", ...(conta.limite ? { limite: conta.limite } : {}), ...(fatura ? { vence: Number(fatura.vencimento.slice(8,10)), ...(fatura.fechamento ? { fecha: Number(fatura.fechamento.slice(8,10)) } : {}) } : {}) }] };
+      atual = { ...atual, cartoes: [...atual.cartoes, { nome, marca: base, cor: corDaMarcaBanco(base), ...(conta.limite ? { limite: conta.limite } : {}), ...(fatura ? { vence: Number(fatura.vencimento.slice(8,10)), ...(fatura.fechamento ? { fecha: Number(fatura.fechamento.slice(8,10)) } : {}) } : {}) }] };
       atual = ligar(atual, [{ contaDoBanco: conta.id, para: { tipo: "cartao", id: nome } }], agora);
     } else {
       const id = `banco-${conta.id}`;

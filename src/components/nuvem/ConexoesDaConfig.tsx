@@ -211,11 +211,6 @@ function CartaoDoTitular({ titular, bruto, c, link, erro, aoMandar }: {
             {c.ocupado === titular.nome && <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />}
             Conectar banco
           </Button>
-          <Button size="sm" variant="secondary" className={cn("rounded-full", BOTAO)} disabled={!!c.ocupado}
-            aria-label={`Mandar link para ${titular.nome}`} onClick={aoMandar}>
-            {c.ocupado === `link:${titular.nome}` && <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />}
-            Mandar link
-          </Button>
         </div>
         {cheio && (
           <p className="mt-2 txt-corpo text-muted-foreground">
