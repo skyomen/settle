@@ -96,7 +96,7 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
   board: BoardDoCiclo;
   aviso?: string;
   ordem: ReactNode;
-  aoNovo: () => void;
+  aoNovo?: () => void;
   cabecalhoExtra?: ReactNode;
 }) {
   return (
@@ -106,10 +106,6 @@ export function CartoesCelular({ resumo, cartoes, board, aviso, ordem, aoNovo, c
         <div className="flex items-center gap-1">
           {cabecalhoExtra}
           <BotaoOlho />
-          <button type="button" onClick={aoNovo} aria-label="Novo cartão"
-            className="pressionavel grid h-11 w-11 place-items-center rounded-full text-foreground">
-            <Plus size={22} strokeWidth={1.75} aria-hidden />
-          </button>
         </div>
       </header>
 

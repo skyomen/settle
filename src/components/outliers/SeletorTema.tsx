@@ -1,4 +1,4 @@
-// Seletor de tema: as quatro paletas como amostras de cor, mais o "seguir o sistema".
+// Seletor de tema: as quatro paletas como amostras de cor.
 //
 // A AMOSTRA MOSTRA O TEMA, e não o nome dele. Cada botão pinta o próprio fundo e a
 // própria faixa de gradiente com as cores daquela paleta, então dá para escolher
@@ -10,8 +10,8 @@
 // decisão passou a ser visual, e bolinha de 16px no rodapé não mostra tema nenhum:
 // escolher virou coisa de ver do lado do outro, no tamanho certo.
 
-import { Check, Laptop } from "lucide-react";
-import { DEFINICOES, Tema, useTema } from "@/hooks/useTema";
+import { Check } from "lucide-react";
+import { DEFINICOES, useTema } from "@/hooks/useTema";
 import { cn } from "@/lib/utils";
 
 /**
@@ -95,21 +95,6 @@ export function SeletorTema({ className }: { className?: string }) {
         })}
       </div>
 
-      {/* rótulo explícito: sem ele, a dica ("Suave ou Claro…") entra no nome acessível
-          e o botão passa a responder pelo nome das paletas, colidindo com elas */}
-      <button
-        type="button" role="radio" aria-checked={tema === "auto"}
-        aria-label="Seguir o sistema"
-        onClick={() => setTema("auto" as Tema)}
-        className={cn(
-          "flex w-full items-center gap-2 rounded-xl px-3 py-2 txt-corpo transition-colors",
-          tema === "auto" ? "bg-card font-medium ring-2 ring-primary" : "hairline hover:bg-accent/60",
-        )}
-      >
-        <Laptop size={15} className="shrink-0 text-muted-foreground" aria-hidden />
-        Seguir o sistema
-        <span className="ml-auto txt-secundario text-muted-foreground">Suave ou Claro, conforme o PC</span>
-      </button>
     </div>
   );
 }

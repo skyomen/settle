@@ -28,7 +28,6 @@ const AUTOMATICO = [
 
 const BOTAO = "inline-flex h-[52px] w-full items-center justify-center gap-3 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-glow-brand transition-transform duration-150 [transition-timing-function:var(--ease-saida)] active:scale-[0.97] disabled:cursor-default disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover";
 const DISCRETO = "inline-flex min-h-11 items-center justify-center rounded-full px-4 txt-corpo font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const CAMPO = "mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-4 text-[16px] outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 export function PluggyPrimeiro() {
   useVoltaDoOAuth();
@@ -48,10 +47,8 @@ export function PluggyPrimeiro() {
 
 function Pedido({ aoFechar }: { aoFechar: (agoraNao: boolean) => void }) {
   const c = useConectarBanco();
-  const [etapa, setEtapa] = useState<"inicio" | "link">("inicio");
-  const [nome, setNome] = useState("");
-  const [outra, setOutra] = useState("");
-  const [falta, setFalta] = useState<string | null>(null);
+  const conta = useContaDaNuvem();
+  const meuNome = (conta?.nome ?? "").trim().split(/\s+/)[0] || "Você";
   // algo foi feito (o widget abriu, o link saiu): o titular existe e a saída vira "Continuar"
   const [feito, setFeito] = useState(false);
   const [link, setLink] = useState<string | null>(null);
@@ -60,21 +57,14 @@ function Pedido({ aoFechar }: { aoFechar: (agoraNao: boolean) => void }) {
 
   useEffect(() => { raiz.current?.focus(); }, []);
 
-  const conectar = async () => {
-    if (!nome.trim()) return setFalta("Escreva o seu nome: é como o app separa os seus bancos dos de outra pessoa da casa.");
-    setFalta(null);
-    if (await c.conectar(nome.trim())) setFeito(true);
-  };
+  const conectar = async () => { if (await c.conectar(meuNome)) setFeito(true); };
   const mandar = async () => {
-    const para = outra.trim();
-    if (!para) return setFalta("Escreva o nome de quem vai receber o link.");
-    setFalta(null);
-    const r = await c.mandarLink(para);
+    const r = await c.mandarLink("Família");
     if (!r) return;
     setFeito(true);
-    setLink(`${r.como === "copiado" ? `Link de ${para} copiado. Vale` : `Link de ${para} vale`} até ${quandoVenceOLink(r.expiraEm)}, para um uso.`);
+    setLink(`${r.como === "copiado" ? "Link copiado. Vale" : "O link vale"} até ${quandoVenceOLink(r.expiraEm)}, para um uso.`);
   };
-  const recado = falta ?? c.erro?.texto;
+  const recado = c.erro?.texto;
 
   return (
     <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titulo}
@@ -89,13 +79,11 @@ function Pedido({ aoFechar }: { aoFechar: (agoraNao: boolean) => void }) {
         </div>
 
         <main className="entrada-folha rounded-t-[28px] border-t border-border bg-popover px-6 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))] pt-8 md:flex md:min-h-[42dvh] md:flex-col md:justify-center md:px-[max(1.5rem,calc(50%-220px))] lg:w-[520px] lg:shrink-0 lg:rounded-none lg:rounded-l-[32px] lg:border-t-0 lg:px-14 lg:shadow-[-16px_0_48px_-24px_rgb(0_0_0/.22)] lg:py-16 max-lg:bg-[linear-gradient(180deg,hsl(var(--primary)/.05),transparent_180px)] max-lg:shadow-[0_-12px_40px_-16px_rgb(0_0_0/.22)]">
-          {etapa === "inicio" ? (
-            <>
               <h1 id={titulo} className="font-display text-[32px] font-bold leading-[1.06] tracking-[-0.03em] [text-wrap:balance] md:text-[40px]">
                 Conecte os seus bancos
               </h1>
               <p className="mt-3 txt-corpo leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                Pelo Meu Pluggy, o Settle lê os seus bancos todo dia e cuida sozinho de:
+                Pelo Open Finance, o Settle lê os seus bancos todo dia e cuida sozinho de:
               </p>
               <ul className="mt-3 space-y-1.5">
                 {AUTOMATICO.map(t => (
@@ -105,61 +93,26 @@ function Pedido({ aoFechar }: { aoFechar: (agoraNao: boolean) => void }) {
                   </li>
                 ))}
               </ul>
-              <label className="mt-6 block txt-corpo font-medium">
-                Seu nome
-                <input value={nome} onChange={e => setNome(e.target.value)} autoComplete="given-name"
-                  placeholder="Como o app vai chamar você" className={CAMPO} />
-              </label>
-            </>
-          ) : (
-            <>
-              <h1 id={titulo} className="font-display text-[32px] font-bold leading-[1.06] tracking-[-0.03em] [text-wrap:balance] md:text-[40px]">
-                Mandar o link
-              </h1>
-              <p className="mt-3 txt-corpo leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                Quem recebe conecta os próprios bancos pelo Meu Pluggy, sem precisar entrar no Settle. O link vale por 24 horas, para um uso.
-              </p>
-              <label className="mt-6 block txt-corpo font-medium">
-                Nome de quem vai receber
-                {/* o foco vai ao campo: o dono tocou em "mandar link" para escrever este nome */}
-                <input value={outra} onChange={e => setOutra(e.target.value)} autoFocus
-                  placeholder="Como o app vai chamar a pessoa" className={CAMPO} />
-              </label>
-            </>
-          )}
 
           {recado && (
             <p role="alert" className="mt-3 txt-corpo text-destructive">
               {recado}
               {/* o banco que não entrou no registro: sem a nova tentativa, ele se perde ao continuar */}
-              {!falta && c.erro?.repetir && (
+              {c.erro?.repetir && (
                 <> <button type="button" onClick={c.erro.repetir} className="min-h-11 font-medium underline underline-offset-4">Tentar de novo</button></>
               )}
             </p>
           )}
-          {link && etapa === "link" && <p role="status" className="mt-3 txt-corpo font-medium text-[hsl(var(--primary-ink))]">{link}</p>}
+          {link && <p role="status" className="mt-3 txt-corpo font-medium text-[hsl(var(--primary-ink))]">{link}</p>}
 
           <div className="mt-6 grid gap-2">
-            {etapa === "inicio" ? (
-              <>
-                <button type="button" onClick={() => void conectar()} disabled={!!c.ocupado} aria-busy={c.ocupado ? true : undefined} className={BOTAO}>
-                  {c.ocupado && <Loader2 className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />}
-                  {c.ocupado ? "Abrindo o Meu Pluggy…" : "Conectar meus bancos"}
-                </button>
-                <button type="button" onClick={() => { setFalta(null); setEtapa("link"); }} className={DISCRETO}>
-                  Mandar link para outra pessoa
-                </button>
-              </>
-            ) : (
-              <>
-                <button type="button" onClick={() => void mandar()} disabled={!!c.ocupado} className={BOTAO}
-                  aria-label={outra.trim() ? `Mandar link para ${outra.trim()}` : undefined}>
-                  {c.ocupado && <Loader2 className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />}
-                  Mandar link
-                </button>
-                <button type="button" onClick={() => { setFalta(null); setEtapa("inicio"); }} className={DISCRETO}>Voltar</button>
-              </>
-            )}
+            <button type="button" onClick={() => void conectar()} disabled={!!c.ocupado} aria-busy={c.ocupado ? true : undefined} className={BOTAO}>
+              {c.ocupado && <Loader2 className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />}
+              {c.ocupado ? "Abrindo o Open Finance…" : "Conectar meus bancos"}
+            </button>
+            <button type="button" onClick={() => void mandar()} disabled={!!c.ocupado} className={DISCRETO}>
+              Adicionar Open Finance de outro familiar
+            </button>
             <button type="button" onClick={() => aoFechar(!feito)}
               className="inline-flex h-[52px] w-full items-center justify-center rounded-full border border-border bg-background px-6 text-[15px] font-semibold text-foreground transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {feito ? "Continuar para o app" : "Ir direto para a home"}

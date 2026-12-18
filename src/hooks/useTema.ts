@@ -59,7 +59,7 @@ export const DEFINICOES: DefinicaoTema[] = [
 ];
 
 export const CHAVE_TEMA = "outliers-tema";
-export const TEMAS: Tema[] = [...DEFINICOES.map(d => d.id), "auto"];
+export const TEMAS: Tema[] = DEFINICOES.map(d => d.id);
 
 /** O escuro e o claro que o "seguir o sistema" escolhe. */
 const AUTO_ESCURO = "suave";
@@ -67,7 +67,7 @@ const AUTO_CLARO = "claro";
 
 /** Os nomes antigos, de quando o tema era só dark/light/auto. */
 const LEGADO: Record<string, Tema> = {
-  dark: "suave", light: "claro", auto: "auto",
+  dark: "suave", light: "claro", auto: "suave",
   // nomes de antes do rebatismo: quem tinha um salvo não perde a escolha
   lima: "suave", cobalto: "vibrante", papel: "claro", alvo: "claro",
 };

@@ -14,6 +14,7 @@ import {
 import { Link } from "react-router-dom";
 import { useOutliers } from "@/contexts/OutliersContext";
 import { IconChip } from "@/components/outliers/primitives";
+import { OpenFinanceLogo } from "@/components/outliers/OpenFinanceLogo";
 import { SeletorTema } from "@/components/outliers/SeletorTema";
 import GerenciadorCategorias from "@/components/outliers/GerenciadorCategorias";
 import { useBackup } from "@/hooks/useBackup";
@@ -36,7 +37,6 @@ import { cn } from "@/lib/utils";
 import { textoDeMoeda } from "@/lib/moeda";
 import { LogoOutliers } from "@/components/outliers/LogoOutliers";
 
-const LOGO_PLUGGY_CFG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABACAMAAADCg1mMAAAARVBMVEVMaXHxKUvvJ0rwKErwKErwKErtJkjvKErtJU3wKEruJ0jxKErwKErwJ0pQ5slQ4sdh0LpN5sqmgYZK58jwKUv9K0/4Kk1gJes3AAAAFHRSTlMA7kKcx9wY/QSxLXSIW/522kj5LWTznHgAAAAJcEhZcwAALiMAAC4jAXilP3YAAAo4SURBVHic7VuJcuQoDMUGG/CRSTLA/3/qlpAEAtvduXo2uxOqdjO2hRAPXQhaqT/UnLHDMAzWK6f+yuamZEOw8QcA9aMB6q9s7scE0o8PCD9O0P5EAf8FUeA+B/d/d4LuCyge1By1LwWA+OU/To1+PjDhEZFiOaF48ziuCI//OpnMdf+rh88A0DJyap7iNLZcugdnDhRvGUe1Dzcmc83ALeMKbV/y01cAAKKMq/bGeL2OTikfbQprR7EQxQYUOtqQtryYbxG6Mtk3773fUHo1w7AeRp3faHTLNtkUoSU7aRDlCoDZm9y2jsfhNXINwDKlGNO0b9EGG6KfmcKpuaVYgcICBfMzhZrbRh90HWk3JHxM1uxu0RM9xjTp5S4EYHghpmCxhRST2SXCAgCn5gHETdF3TCZ+Tf1gckNMxNRam2CEAPPTSOOUW4c6rqTwoAvAL6W4S/mdWhJ+iKRJTo2TYBJSnIZYeYZo9V2vstqYabGhKKJXpwEDUhwA4Nfk0tQyZTmIK/KFP2nCNXVqMecUYViUWhiVxvKc2rKsNhAX5XQClAUPhLE+3/MqTkfRgbvFqSDQa0Cgpw6AxlE4NQ6pZ4uzCyiOU8twHDiPnfKi+0RoNAs453GCjWRrsycmCAv+qzxnUptCo0V9Yw6SByHwYQBgdllQFqTqV1qZYrqgiFseaMfPNmIHUoA9ViVRUKxB6bPykwlRw0ekRkhPlx9Uqkxf/Ak2mk9owGxIfBvQN/C6FCcBopNetBTJtGvNz9iQb2EDUQNHCYMxg1D/YTKTBevIQ9gLK3BqJEW1FkQYBgt+i3SAoH8/AAVWa+Og93HcNak7ewCn1isKWFzBwwabn0lctCObYEJFH2wctmV2bn5+JcPLwrt59wk7JF7NAwJlpeK0jfM8L6vBPkWS9wMABsCCajKkWbNk2HE+UmwkLKqeUwsEzcYGHK84zQeVpPL49fT0/JrHKa52ZJ8hDEkqABtaCJB9YNvJfNEYPwQAKwAYPOfXK3GFxasKkNaSg6sd9ddy5PM82zIKw0YUyMSmjRLpJ2ivAjbHrib70rNGY1jwkyV9JvfEnT5gAtVV1+ScVw9J2JZ1zfmK0uOMeXWqDTBsxY4mHJN5/MoAPL3mt2miPqiNpyrAs+m+OjWS8qHzfC8A2VKlGvLy8VpAlEcuXYwjJjzjA45ksPxiTO0ozwjAr0yFbiKjho+NL+WZEsaEVn3Pi6U/BgAtVAt6WeC4K/ZenBQyRdOxagQvZp5xdU4bfK6joAU8PSMXARuI1mPdidSqByxhniXp4rsByPhZSylP5VpzGNbljmKhCIzAs54QI8cGyzHQ88SwvZACoIhFQpplNxZ9yhxloGmnA9C7DwCAbFPrd2pXTfH7OPDcpVM8YwCkhgWeygQAVNUmAF7QwRS1Jj0ne+6aufKQhExWm+Ne4B4AOcfpDUtOjwDoIGIj50kVncmcOh+plOKFpmHIB/5G7nLPAcCdB0Iar5eUlTjY+TMacBeAA/KseaYFhPIe9om8lEOel/6jAKhPmYB9nwkIr6hL0iq8/iRNvQDwgvorTCB7tFsAwDzPP1ybQL8drrjUiJ8unOBanOBhs09RmRx40bc8aQ5NJbkwaOoHJ4hun9WIULzhA06+lXH7TLAsUqs1JfS3YbDmQUKtAJerMFgDJa9exZJk4hioiiNhmH9zGMyyCN5ZIY6eXgDQlfvqDPzJTpeVQ/KromMixL5LhN6ymtnw0aF3XGSqVNS3ZIxHzHaM90V4SoReEBhCkdK6o51LALhIUURtUrBuo8ehqTGpGfcPRFT610SXPQM7U6bwpfYmTMcc48LkqLsQdSY9ZX0pqXBTSCEOrTq2ALRrRbXZasQdACIf70UvoaIwgLoN7oWg8FR2snW7FDXW83Nmx9JUi6y7ppVmKzNaTbFkQZzRBp6rN8qi8a56uQEA8J17UWsK2gKASgnPsNtqdnoFANy2Z1+JlRs1Uv0DzaokNbD5HZFiwRoYvJEi8nal3Qdi4z3HACycyzZA8w+IM5QM5S78CgBgslLY3EuphrS8L/dRKatOjvf6MkvlckcKZlvXzXBtphRECOUAFBooApdMOu/CyyG7t99sCFD8BhV4fqXSI2XT+5S5XrhAAQAUpga/raueUtEKziS6/JSUEkT1tZYjTKBWRLDSlOv19L3MjvzECUUfPGnuskTBjZ2NjRZxhpoYrc5Kk7lRD5EA5LqaEERoW38yVEUPeKSRo44EAPPvY8nTBiP9e7hJcbpKbdRwauTCUkAUS0lQoooHDbdN4FCdzecXNEyfnu1cRy494CShCaiwC5clWvYI4CBY+J2Wp6Ew/aa1atwhb1A5xvEkZWW5vKCpePcWALKplO61U68B2fTafjYa3xPtYBk9na8rmI90moORTHLUAHKDxw22Qh1ohelwyJoNkeYmAAcp4ATPXR+O5rOUxniMo+qEPBrTVp5ZHSycDs9uUFS8WT8OM3Bq9vloSBywyQM58G03jkVYA5ouudMqHPGUv8p00a22nr+FaNdceGqJ8uGoAXnQGMk5NQioeTVDR9FmZbU8c5HOOwixcLSZW4rB7NuQ6DnFOGy3jgY5zVrhOJX6pJjaTm6KIaXQAKAWPUAX+G/QoLVjdzhKhdplXLdNewPHj+jy20Cm3JwptAFIcZptKVFsWU6zWeWUWzYzAP6D2eB8fN71NNhgh8nvt8/Huf7g3Lj5CW4ED5PRXSc3YqOoz5LPu/YGjuSRet5zo6ymQkD/WrQ9OeqSZ9DL1pXjSyuZ9UUsc/l/87LMmGPkODQvyzJjRFJvAABZQCMnfq/JCwy3LjPUazdwWnq6joWiK8eX6VHyfVXaVw3SKH+xsjszqQAIykOni8tD3TWc8wtGghiL7QcbFxR8oNQVEsQZwq3JuC5AvOVyTKMBX9dOEavF9nwIc0pxUqUWp1fvvzz0bwFw2sopxPnGtNv9C4rjCdm3B2Ahr9nF86WeC1xRlMJ5DZWlGH7zlsN3AgDK4hAeY18UFQDoQtFEBCoUNQBwleQ8Bn5PAGB7DK3bubAJrLn2kbO2y7Oj8vr0+PLL2oMAuCiK+rtng+wmxY0AEQP/OwCMfK6NVZn8sp524x0wujK1S4qTQPnWGPi9nCCnbiHXqigi89Y9e3OeV7B7KcWdpEoVtUfEQPUoAGrJMySNjt4tuhR14NZIqXWG5PFeqlu2kiwL0/HkLK4qGt80D+AtvLUxTF7XzVDZ6nBZiSnEZqimvBA4zu6Lfl0zD8oES9EIFq/Z7PKtE1kza6pZ9XYatJk2Yu3t5e+vAa4WjfpCWzn2264o6i3oxzfzsFS4LRqVapWc3cZ3I1uKtn539SuO7w8AX8GuVUYoXosfC5SqIddxs7MT1/X+RDPZxz5kM0SX8GuZLcUgSqJUVpJVQwv39B8T7S6bwTrWQ3aD9WcYuegHv8O4T1HL5n+mbQZ+aGKuy8afaVgT3DftvabfshxqKpkCft5CFO8x9n8AN4lNJkXBLMIAAAAASUVORK5CYII=";
 
 /** CTA da casa: pílula banhada no gradiente da marca. */
 const BOTAO_GRADIENTE =
@@ -71,11 +71,11 @@ function Secao({ titulo, desc, Icone, cor, tamanhoIcone = 30, className, childre
   className?: string; children?: ReactNode;
 }) {
   return (
-    <section className={cn("surface flex flex-col p-4 md:p-5", className)}>
+    <section className={cn("surface flex flex-col rounded-3xl p-4 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-500 md:p-5", className)}>
       <div className="flex items-start gap-3">
         <IconChip Icone={Icone} cor={cor ?? "hsl(var(--primary))"} tamanho={tamanhoIcone} />
         <div className="min-w-0">
-          <h2 className="font-display text-[15px] font-semibold leading-tight">{titulo}</h2>
+          <h2 className="font-display text-[16px] font-semibold leading-tight tracking-tight">{titulo}</h2>
           {desc && <p className="mt-1 txt-corpo leading-relaxed text-muted-foreground">{desc}</p>}
         </div>
       </div>
@@ -123,7 +123,7 @@ function SecaoContas() {
   const bancoDe = (itemId: string) => bruto?.itens.find(i => i.item_id === itemId)?.banco;
   if (doPluggy.length === 0 && manuais.length === 0) return null;
   return (
-    <Secao titulo="Contas" Icone={Landmark} desc="suas contas, com o que o Pluggy traz de cada banco">
+    <Secao titulo="Contas" Icone={Landmark} desc="suas contas, com o que o Open Finance traz de cada banco">
       <ul className="divide-y divide-border/70">
         {doPluggy.map(c => {
           const saldo = saldoDe(c.id);
@@ -450,11 +450,11 @@ function BotaoAdicionar() {
           <button type="button" onClick={() => irPara("cfg-conexoes")}
             className="flex items-center gap-3 rounded-2xl hairline px-3.5 py-3 text-left transition-colors hover:bg-secondary/40">
             <span className="grid h-[50px] w-[66px] shrink-0 place-items-center rounded-2xl bg-white">
-              <img src={LOGO_PLUGGY_CFG} alt="Pluggy" className="h-auto w-[54px]" />
+              <OpenFinanceLogo height={22} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block txt-corpo font-semibold">Via Open Finance</span>
-              <span className="block txt-secundario text-muted-foreground">Pluggy · conexão segura, contas e cartões sozinhos</span>
+              <span className="block txt-secundario text-muted-foreground">Open Finance · conexão segura, contas e cartões sozinhos</span>
             </span>
             <span className="text-xl text-muted-foreground" aria-hidden>›</span>
           </button>
@@ -575,7 +575,7 @@ export default function ConfiguracoesPage() {
 
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-3xl space-y-4 pb-6">
       <div className="mb-4">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-2xl font-bold tracking-tight md:text-[26px]">Configurações</h1>

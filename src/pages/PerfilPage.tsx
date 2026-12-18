@@ -46,7 +46,7 @@ export default function PerfilPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-3xl space-y-4 pb-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-bold tracking-tight md:text-[26px]">Perfil</h1>
         <LogoOutliers curta alturaClasse="h-8" className="opacity-90" />
