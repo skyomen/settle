@@ -3,7 +3,7 @@
 //
 // Dois caminhos, escolhidos pelo navegador:
 //   1. File System Access API: o dono escolhe UMA vez onde fica o
-//      `dados-outliers-backup.json`; o handle vive no IndexedDB e o arquivo é
+//      `dados-settle-backup.json`; o handle vive no IndexedDB e o arquivo é
 //      reescrito sozinho (debounced) a cada mudança do estado.
 //   2. Sem suporte (ou sem pasta escolhida): download automático SEMANAL,
 //      comparando a última data guardada no localStorage, mais o botão manual.
@@ -15,20 +15,20 @@ import { baixarArquivo } from "@/lib/csv";
 
 /**
  * UM NOME SÓ PARA O ARQUIVO DO PLANO (pedido dele, 08/08): "fica confuso, ele tá salvando
- * meus dados no dados-outliers.json ou dados-outliers-backup.json, nem sei mais".
+ * meus dados no dados-settle.json ou dados-settle-backup.json, nem sei mais".
  *
  * Eram dois nomes para o mesmo conteúdo. O app SEMPRE gravou o export inteiro do plano,
  * não um recorte: chamar de "backup" sugeria uma segunda cópia, paralela ao arquivo de
  * verdade, quando na prática é O arquivo. Quem apontava o seletor para o próprio
- * `dados-outliers.json` (o caminho natural) via a tela prometer um
- * `dados-outliers-backup.json` que nunca aparecia, porque o nome daqui é só a SUGESTÃO do
+ * `dados-settle.json` (o caminho natural) via a tela prometer um
+ * `dados-settle-backup.json` que nunca aparecia, porque o nome daqui é só a SUGESTÃO do
  * seletor; o nome real é o que a pessoa escolheu.
  *
  * ⚠️ O `.gitignore` acompanha esta constante. Com o nome novo valendo em qualquer pasta,
- * a linha `dados-outliers.json` de lá é o que impede um `git add .` de publicar as
+ * a linha `dados-settle.json` de lá é o que impede um `git add .` de publicar as
  * finanças da família num repo com colaborador.
  */
-export const NOME_BACKUP = "dados-outliers.json";
+export const NOME_BACKUP = "dados-settle.json";
 export const CHAVE_ULTIMO = "outliers-backup-em";
 export const CHAVE_PRIMEIRO_USO = "outliers-backup-inicio";
 /** Pasta escolhida (ou fallback de downloads aceito) antes de usar o app. */

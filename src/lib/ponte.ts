@@ -2,7 +2,7 @@
 //
 // A PONTE FOI REMOVIDA em 08/08, a pedido do dono ("não gostaria de ver ela").
 //
-// Ela existia para um fluxo que acabou: a IA corrigia o `/dados-outliers.json` por
+// Ela existia para um fluxo que acabou: a IA corrigia o `/dados-settle.json` por
 // fora, ele dava F5, e um banner no topo de todas as telas oferecia trocar o plano da
 // tela pelo do arquivo. Hoje a IA mexe no código, não nos dados dele, e o arquivo
 // virou uma armadilha: ficou parado com ZERO lançamentos enquanto o plano de verdade

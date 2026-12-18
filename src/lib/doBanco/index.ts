@@ -11,7 +11,7 @@ import { compararSaldos, type ComparacaoDeSaldo } from "./saldos";
 import type { OrigemDaConta } from "./ligacoes";
 import type { BrutoDoBanco, JanelaDoBanco } from "./tipos";
 
-export { bancoDaOrigem, descricaoDaOrigem, destinoDoSaldo, instrumentoManual, ligacaoValida, ligar, opcoesDeLigacao, origensDoBruto, proporLigacoes } from "./ligacoes";
+export { bancoDaOrigem, descricaoDaOrigem, destinoDoSaldo, instrumentoManual, ligacaoValida, ligar, ligarAutomaticamente, opcoesDeLigacao, origensDoBruto, proporLigacoes } from "./ligacoes";
 export type { OpcaoDeLigacao, OrigemDaConta, PropostaDeLigacao } from "./ligacoes";
 export type { ComparacaoDeSaldo, SaldoDaOrigem } from "./saldos";
 export { faturaFechadaDoBanco } from "./saldos";

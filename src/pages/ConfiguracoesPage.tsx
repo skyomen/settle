@@ -31,12 +31,46 @@ import { AlertaDaCasa, DialogoDaCasa } from "@/components/outliers/DialogoDaCasa
 import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import { baixarArquivo } from "@/lib/csv";
-import { FolhaDeLigacao } from "@/components/inicio/FolhaDeLigacao";
 import { ligacaoValida } from "@/lib/doBanco";
 import { cn } from "@/lib/utils";
 import { textoDeMoeda } from "@/lib/moeda";
 import { LogoOutliers } from "@/components/outliers/LogoOutliers";
 
+
+/** Pix da família: função própria, card separado — não tem a ver com plano. */
+function SecaoPixFamilia() {
+  const { estado, setConfig } = useOutliers();
+  const [chave, setChave] = useState(estado.config.cobranca?.chave ?? "");
+  const [nome, setNome] = useState(estado.config.cobranca?.nome ?? "");
+  const [cidade, setCidade] = useState(estado.config.cobranca?.cidade ?? "");
+  useEffect(() => {
+    setChave(estado.config.cobranca?.chave ?? "");
+    setNome(estado.config.cobranca?.nome ?? "");
+    setCidade(estado.config.cobranca?.cidade ?? "");
+  }, [estado.config.cobranca]);
+  const gravar = () => setConfig({ cobranca: { chave: chave.trim(), nome: nome.trim(), cidade: cidade.trim() } });
+  return (
+    <Secao titulo="Pix da família" desc="entra no relatório de cobrança para o familiar pagar sem digitar nada" Icone={Wallet}>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid gap-1.5 sm:col-span-2">
+          <Label htmlFor="cfg-pix-chave" className="txt-micro text-muted-foreground">Chave Pix</Label>
+          <Input id="cfg-pix-chave" value={chave} placeholder="e-mail, telefone, CPF ou chave aleatória"
+            onChange={e => setChave(e.target.value)} onBlur={gravar} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="cfg-pix-nome" className="txt-micro text-muted-foreground">Nome de quem recebe</Label>
+          <Input id="cfg-pix-nome" value={nome} placeholder="como está no banco"
+            onChange={e => setNome(e.target.value)} onBlur={gravar} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="cfg-pix-cidade" className="txt-micro text-muted-foreground">Cidade</Label>
+          <Input id="cfg-pix-cidade" value={cidade} placeholder="a da sua conta"
+            onChange={e => setCidade(e.target.value)} onBlur={gravar} />
+        </div>
+      </div>
+    </Secao>
+  );
+}
 
 /** CTA da casa: pílula banhada no gradiente da marca. */
 const BOTAO_GRADIENTE =
@@ -108,7 +142,6 @@ function SecaoDasConexoes() {
  */
 function SecaoContas() {
   const { doBanco, estado } = useOutliers();
-  const [ligando, setLigando] = useState(false);
   const bruto = doBanco?.bruto;
   const doPluggy = (bruto?.contas ?? []).filter(c => c.tipo !== "cartao");
   const ligadasA = new Map<string, string>();
@@ -154,14 +187,10 @@ function SecaoContas() {
         ))}
       </ul>
       <div className="mt-3 flex flex-wrap gap-2">
-        {doPluggy.length > 0 && (
-          <Button size="sm" variant="secondary" className="rounded-full" onClick={() => setLigando(true)}>Ligar contas</Button>
-        )}
         {import.meta.env.MODE !== "production" && (
           <Button asChild size="sm" variant="secondary" className="rounded-full"><Link to="/regras">Regras do banco</Link></Button>
         )}
       </div>
-      <FolhaDeLigacao aberta={ligando} aoFechar={() => setLigando(false)} />
     </Secao>
   );
 }
@@ -289,7 +318,7 @@ function BlocoBackup() {
       {/* DUAS LINHAS, DUAS PERGUNTAS: "quando foi a última?" e "onde ela é gravada?".
           Antes as duas respostas vinham misturadas em quatro parágrafos corridos, e um
           deles contradizia o outro: a linha de cima dizia o nome do arquivo REAL e a de
-          baixo prometia gravar num `dados-outliers-backup.json` fixo, que só é o nome
+          baixo prometia gravar num `dados-settle-backup.json` fixo, que só é o nome
           SUGERIDO no seletor. Quem tinha trocado o nome lia duas verdades diferentes. */}
       <dl className="overflow-hidden rounded-xl hairline">
         <div
@@ -484,7 +513,6 @@ export default function ConfiguracoesPage() {
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [importPendente, setImportPendente] = useState<ImportPendente | null>(null);
 
-  const [nome, setNome] = useState(/^teste$/i.test((estado.config.nome ?? "").trim()) ? "" : estado.config.nome ?? "");
   // Horizonte padrão do Settle: rolante de 60 meses, sem configuração (decisão do Meykson).
   useEffect(() => {
     const h = estado.config.horizonte;
@@ -493,34 +521,9 @@ export default function ConfiguracoesPage() {
     if (/^teste$/i.test((estado.config.nome ?? "").trim())) setConfig({ nome: "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [pixChave, setPixChave] = useState(estado.config.cobranca?.chave ?? "");
-  const [pixNome, setPixNome] = useState(estado.config.cobranca?.nome ?? "");
-  const [pixCidade, setPixCidade] = useState(estado.config.cobranca?.cidade ?? "");
 
-  /**
-   * Os três gravam JUNTOS, no blur de qualquer um deles: o código Pix precisa dos três, e
-   * salvar campo a campo deixaria o plano com uma cobrança pela metade entre um clique e
-   * outro. `trim` porque a chave quase sempre chega colada do app do banco, com espaço nas
-   * pontas, e espaço numa chave é um código que o banco recusa sem explicar.
-   */
-  const gravarCobranca = () => setConfig({
-    cobranca: { chave: pixChave.trim(), nome: pixNome.trim(), cidade: pixCidade.trim() },
-  });
 
-  // importar um JSON troca o plano inteiro por baixo da tela: o campo tem que seguir o
-  // que passou a valer, senão o nome do plano antigo ficaria pendurado ali esperando um
-  // blur para ser gravado por cima do novo
-  useEffect(() => {
-    setNome(/^teste$/i.test((estado.config.nome ?? "").trim()) ? "" : estado.config.nome ?? "");
-  }, [estado.config.nome]);
 
-  // mesma razão do nome logo acima: importar um JSON troca o plano por baixo da tela, e a
-  // cobrança do plano antigo não pode ficar pendurada nos campos esperando um blur
-  useEffect(() => {
-    setPixChave(estado.config.cobranca?.chave ?? "");
-    setPixNome(estado.config.cobranca?.nome ?? "");
-    setPixCidade(estado.config.cobranca?.cidade ?? "");
-  }, [estado.config.cobranca]);
 
   /** O import de verdade, chamado só depois do "sim" (ou quando nem há troca a confirmar). */
   const aplicarImport = (bruto: unknown, texto: string) => {
@@ -594,6 +597,7 @@ export default function ConfiguracoesPage() {
       <div id="cfg-cartoes" className="scroll-mt-24"><Secao titulo="Cartões" desc="faturas, limites e ciclos dos seus cartões" Icone={CreditCard}>
         <Suspense fallback={null}><CartoesEmbutidos embutida /></Suspense>
       </Secao></div>
+      <SecaoPixFamilia />
 
       {ehSeed && (
         <div className="flex items-start gap-2.5 surface px-4 py-3 txt-corpo leading-relaxed">
@@ -637,100 +641,7 @@ export default function ConfiguracoesPage() {
             </p>
           </Secao>
 
-          <Secao
-            titulo="Seu plano"
-            desc="o nome do plano e a cobrança da família"
-            Icone={Wallet}
-          >
-            <div className="grid gap-3.5">
-              {/* NOME DO PLANO (onda DD-F): o onboarding da DD-C pergunta isso na
-                  primeira tela, mas quem já tinha plano salvo nunca viu o onboarding e
-                  ficou sem campo nenhum para escrever o nome. Aqui ele existe: em
-                  branco, o app mostra só a própria identidade; escrito, o nome aparece
-                  na sidebar e no palco da reunião. Devolver a escolha, não apagá-la. */}
-              <div className="grid gap-1.5">
-                <Label htmlFor="cfg-nome" className="eyebrow">Nome do plano</Label>
-                <Input
-                  id="cfg-nome"
-                  value={nome}
-                  placeholder="como você chama isso aqui"
-                  onChange={(e) => setNome(e.target.value)}
-                  onBlur={() => setConfig({ nome: nome.trim() })}
-                />
-                <p className="txt-secundario leading-relaxed text-muted-foreground">
-                  aparece no rodapé do menu e no topo da reunião. Em branco, fica só o Settle.
-                </p>
-              </div>
-
-              {/* A COBRANÇA DA FAMÍLIA (pedido dele, 14/08): "gostaria de deixar uma opção
-                  de deixar já um pix quando eu clicar em relatório".
-
-                  OS TRÊS CAMPOS ANDAM JUNTOS porque o padrão do Banco Central exige os
-                  três no mesmo código: chave sem nome e cidade gera um Pix que o banco do
-                  familiar recusa, e o erro que ele vê do outro lado não diz o que faltou.
-
-                  FICA EM CONFIGURAÇÕES, e não na tela de Família, porque é CONFIGURAÇÃO:
-                  preenche uma vez e vale para todo relatório de todo familiar. A Família é
-                  a tela que ele abre para conferir contas do mês, e misturar cadastro com
-                  operação ali cobraria atenção na hora errada. */}
-              <div className="grid gap-1.5 rounded-xl px-3.5 py-3 hairline"
-                style={{ background: "hsl(var(--secondary) / .40)" }}>
-                <div className="eyebrow">Cobrança da Família</div>
-                <p className="txt-secundario leading-relaxed text-muted-foreground">
-                  entra no relatório de cobrança como Pix, para o familiar pagar sem digitar
-                  nada. Em branco, o relatório sai como sempre foi.
-                </p>
-                <div className="mt-1 grid gap-2.5 sm:grid-cols-2">
-                  <div className="grid gap-1.5 sm:col-span-2">
-                    <Label htmlFor="cfg-pix-chave" className="txt-micro text-muted-foreground">
-                      Chave Pix
-                    </Label>
-                    <Input
-                      id="cfg-pix-chave"
-                      value={pixChave}
-                      placeholder="e-mail, telefone, CPF ou chave aleatória"
-                      onChange={(e) => setPixChave(e.target.value)}
-                      onBlur={gravarCobranca}
-                    />
-                  </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor="cfg-pix-nome" className="txt-micro text-muted-foreground">
-                      Nome de quem recebe
-                    </Label>
-                    <Input
-                      id="cfg-pix-nome"
-                      value={pixNome}
-                      placeholder="como está no banco"
-                      onChange={(e) => setPixNome(e.target.value)}
-                      onBlur={gravarCobranca}
-                    />
-                  </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor="cfg-pix-cidade" className="txt-micro text-muted-foreground">
-                      Cidade
-                    </Label>
-                    <Input
-                      id="cfg-pix-cidade"
-                      value={pixCidade}
-                      placeholder="a da sua conta"
-                      onChange={(e) => setPixCidade(e.target.value)}
-                      onBlur={gravarCobranca}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* O AVISO SOBRE O SALDO INICIAL SAIU (spec 08/08): ele explicava que o
-                  número mora no Patrimônio e repetia o valor aqui. Virou ruído depois que
-                  a Conta Principal passou a mostrar e editar esse saldo na própria tela do
-                  Patrimônio. Configurações é sobre as regras do plano, não sobre dinheiro. */}
-
-              {/* MESADA SAIU DAQUI (spec 31/07, item 2): os dois campos só serviam para
-                  criar os budgets na migração do arquivo antigo e, depois disso, editá-los
-                  não fazia efeito nenhum. Um teto, um lugar: a tela de Budgets. */}
-
-            </div>
-          </Secao>
+          
 
         {/* A PRIVACIDADE FECHA A GRADE, embaixo do Tema e ao lado das Regras: ela responde
             à pergunta que paira sobre a tela toda ("meus números vão para onde?"), e é ela

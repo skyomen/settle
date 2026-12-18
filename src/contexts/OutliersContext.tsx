@@ -43,7 +43,7 @@ import {
 import { familiaresDo } from "@/lib/familia";
 import { informarSaldoConta } from "@/lib/contas";
 import { definirSaldoInicial, espelharSaldoInicialConfig } from "@/lib/saldoInicial";
-import { adotarArquivo, erroDoBackup, HandleArquivo, pastaConfigurada, CHAVE_PASTA_OK, CHAVE_RESGATE_ARQUIVO } from "@/lib/backup";
+import { adotarArquivo, erroDoBackup, HandleArquivo, CHAVE_RESGATE_ARQUIVO } from "@/lib/backup";
 import {
   avulsasDo, novaAvulsa, gravarLancamento, GravacaoLancamento, hojeISO, novoId,
 } from "@/lib/avulsas";
@@ -52,7 +52,7 @@ import {
   preservarPagamentosAoAlterarCompras, valorRealAoTickar, alterarCadastroCartao,
 } from "@/lib/pagamentosFatura";
 import type { BrutoDoBanco, FonteDoBanco } from "@/lib/doBanco/tipos";
-import { ligar, motorDoBanco, type RespostaDoBanco } from "@/lib/doBanco";
+import { ligar, ligarAutomaticamente, motorDoBanco, type RespostaDoBanco } from "@/lib/doBanco";
 import {
   concordar as concordarNoPlano, corrigir as corrigirNoPlano, type RespostaDaConferencia, type TipoDaConferencia,
 } from "@/lib/classificacaoDoBanco";
@@ -65,17 +65,16 @@ const MESES_EM_BRANCO = 60;
  * COMO O APP ENTROU NESTA SESSÃO (spec 31/07, item 6). O seed do plano deixou de ser
  * o chão de todo mundo: quem instala o app não herda o vocabulário de família nenhuma.
  *
- * - "precisaPasta": ainda não indicou onde o JSON será gravado em disco.
- * - "verificando": conferindo se a pasta já foi escolhida neste navegador.
+ * - "verificando": esperando a primeira leitura do armazenamento (nuvem).
  * - "pronto": achou estado salvo (o caso do dono, que abre exatamente como antes) ou
  *   o plano acabou de nascer aqui dentro. É o único momento em que se grava.
  * - "onboarding": não há nada salvo. É o primeiro plano de alguém: na nuvem, a
  *   porta oferece importar o JSON do plano direto (sem cadastro nem perguntas
  *   obrigatórias); no local, o onboarding de três perguntas. O
- *   `dados-outliers.json` de demonstração na pasta public/ não entra sozinho:
+ *   `dados-settle.json` de demonstração na pasta public/ não entra sozinho:
  *   quem clona o repo começa zerado.
  */
-type Partida = "verificando" | "precisaPasta" | "pronto" | "onboarding";
+type Partida = "verificando" | "pronto" | "onboarding";
 
 export interface ResultadoMovimento { ok: boolean; erro?: string }
 
@@ -84,10 +83,7 @@ interface OutliersCtx {
   mesSel: number;
   setMesSel: (mi: number) => void;
   ehSeed: boolean;
-  /** Pasta ou fallback de downloads já configurado neste navegador. */
-  precisaPasta: boolean;
-  confirmarPasta: () => void;
-  /** Boot: conferindo pasta antes de decidir onboarding vs app. */
+  /** Boot: esperando a primeira leitura antes de decidir onboarding vs app. */
   partida: Partida;
   /**
    * Navegador limpo de verdade: nada salvo e a ponte calada. Quem lê é a porta de
@@ -246,16 +242,12 @@ interface OutliersCtx {
 const Ctx = createContext<OutliersCtx | null>(null);
 
 /**
- * Partida inicial: no modo local, quando a pasta já foi indicada neste navegador (caminho
- * rápido); fora dele não há pasta a indicar, e a partida sai direto do que foi carregado.
+ * Partida inicial sai direto do que foi carregado: sem portão de pasta nem
+ * download do plano na entrada (decisão do Meykson, 18/12/2026).
  */
-function partidaInicial(temSalvo: boolean, modoLocal: boolean): Partida {
-  try {
-    if (!modoLocal || localStorage.getItem(CHAVE_PASTA_OK) === "1") {
-      return temSalvo ? "pronto" : "onboarding";
-    }
-  } catch { /* storage bloqueado */ }
-  return "verificando";
+function partidaInicial(_temSalvo: boolean): Partida {
+  // Sem onboarding: mesmo sem plano salvo, entra direto na Home vazia.
+  return "pronto";
 }
 
 /**
@@ -377,8 +369,6 @@ export function OutliersProvider({ children, armazenamento: injetado, fonteDoBan
 }) {
   // escolhido uma vez, na montagem: trocar de armazenamento no meio da sessão não existe
   const [armazenamento] = useState(() => injetado ?? new ArmazenamentoLocal());
-  // O PORTÃO DA PASTA É DO MODO LOCAL: celular não tem File System Access API, e na nuvem
-  // o backup diário é do servidor (desenho de 11/12, item 6).
   const modoLocal = armazenamento instanceof ArmazenamentoLocal;
   // UMA leitura só do armazenamento: o estado inicial e o "como entrou" saem juntos
   // daqui. O arquivo do dono tem centenas de linhas; parsear duas vezes seria pedágio
@@ -403,7 +393,7 @@ export function OutliersProvider({ children, armazenamento: injetado, fonteDoBan
   }, []);
   const [erroPersistencia, setErroPersistencia] = useState<string | null>(null);
   const [partida, setPartida] = useState<Partida>(
-    () => (primeiraLeitura instanceof Promise ? "verificando" : partidaInicial(arranque.temSalvo, modoLocal)),
+    () => (primeiraLeitura instanceof Promise ? "verificando" : partidaInicial(arranque.temSalvo)),
   );
   const partidaAtual = useRef(partida);
   partidaAtual.current = partida;
@@ -491,18 +481,6 @@ export function OutliersProvider({ children, armazenamento: injetado, fonteDoBan
     return { ok: true };
   }, [setEstado]);
 
-  useEffect(() => {
-    if (!modoLocal || partida !== "verificando") return;
-    pastaConfigurada().then(ok => {
-      if (!ok) {
-        setPartida("precisaPasta");
-        return;
-      }
-      if (arranque.temSalvo) setPartida("pronto");
-      else setPartida("onboarding");
-    });
-  }, [modoLocal, partida, arranque.temSalvo]);
-
   // A PRIMEIRA LEITURA DE QUEM RESPONDE DEPOIS: o plano entra e a partida sai do "verificando".
   useEffect(() => {
     if (!(primeiraLeitura instanceof Promise)) return;
@@ -512,7 +490,7 @@ export function OutliersProvider({ children, armazenamento: injetado, fonteDoBan
       mostrar(a.estado);
       setEhSeed(ehExemplo(a));
       setMesSel(mesVigente(a.estado));
-      setPartida(partidaInicial(a.temSalvo, modoLocal));
+      setPartida(partidaInicial(a.temSalvo));
       setLido(true);
     });
   }, [primeiraLeitura, modoLocal, sinc, mostrar]);
@@ -530,9 +508,9 @@ export function OutliersProvider({ children, armazenamento: injetado, fonteDoBan
     const { aplicarDoBanco } = motorDoBanco;
     const hoje = hojeISO();
     const base = estadoAtual.current;
-    const aplicado = aplicarDoBanco(base, brutoDoBanco, hoje);
+    const aplicado = aplicarDoBanco(ligarAutomaticamente(base, brutoDoBanco, hoje), brutoDoBanco, hoje);
     if (aplicado === base) return;
-    setEstado(s => (s === base ? aplicado : aplicarDoBanco(s, brutoDoBanco, hoje)));
+    setEstado(s => (s === base ? aplicado : aplicarDoBanco(ligarAutomaticamente(s, brutoDoBanco, hoje), brutoDoBanco, hoje)));
   }, [brutoDoBanco, partida, setEstado]);
 
   /**
@@ -562,14 +540,7 @@ export function OutliersProvider({ children, armazenamento: injetado, fonteDoBan
     estado, mesSel,
     setMesSel: (mi) => setMesSel(Math.max(0, Math.min(mi, estado.config.totalMeses - 1))),
     ehSeed,
-    precisaPasta: partida === "precisaPasta",
     partida,
-    confirmarPasta: () => {
-      setPartida(p => {
-        if (p !== "precisaPasta") return p;
-        return arranque.temSalvo ? "pronto" : "onboarding";
-      });
-    },
     precisaOnboarding: partida === "onboarding",
     modoLocal,
     erroPersistencia,

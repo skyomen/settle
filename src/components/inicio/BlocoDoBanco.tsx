@@ -15,40 +15,30 @@
 // folha abre com elas marcadas. Nada liga sem o Confirmar do dono.
 
 import { useMemo, useState } from "react";
-import { ChevronRight, Inbox, Link2, type LucideIcon } from "lucide-react";
+import { ChevronRight, Inbox, type LucideIcon } from "lucide-react";
 import { useOutliers } from "@/contexts/OutliersContext";
-import { lerDoBanco, proporLigacoes, type LeituraDoBanco } from "@/lib/doBanco";
+import { lerDoBanco, type LeituraDoBanco } from "@/lib/doBanco";
 import { hojeISO } from "@/lib/avulsas";
-import { FolhaDeLigacao } from "./FolhaDeLigacao";
 import { FolhaDeRevisao } from "./FolhaDeRevisao";
 import { cn } from "@/lib/utils";
 
 export function BlocoDoBanco({ className }: { className?: string }) {
   const { estado, doBanco } = useOutliers();
-  const [ligando, setLigando] = useState(false);
   const [revisando, setRevisando] = useState(false);
   const bruto = doBanco?.bruto;
   const hoje = hojeISO();
   const leitura = useMemo(() => (bruto ? lerDoBanco(estado, bruto, hoje) : null), [estado, bruto, hoje]);
   const chegou = leitura && resumoDoQueChegou(leitura);
-  const semLugar = leitura?.semLigacao.length ?? 0;
-  const sugeridas = useMemo(() => (bruto ? proporLigacoes(estado, bruto).filter(p => !p.confirmada && p.para).length : 0), [estado, bruto]);
   // a folha aberta segura o bloco: a última resposta tira a pendência, e a folha ainda mostra o Desfazer
-  if (!doBanco || (!chegou && !semLugar && !ligando && !revisando)) return null;
+  if (!doBanco || (!chegou && !revisando)) return null;
 
   return (
     <section aria-label="Do banco" className={cn("mt-7", className)}>
-      {(chegou || semLugar > 0) && (
+      {chegou && (
         <div className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
           {chegou && <LinhaDePendencia Icone={Inbox} titulo="Revisar o que chegou" detalhe={chegou} aoTocar={() => setRevisando(true)} />}
-          {semLugar > 0 && (
-            <LinhaDePendencia Icone={Link2} titulo="Ligar contas do banco"
-              detalhe={`${semLugar} ${semLugar === 1 ? "conta do banco" : "contas do banco"} sem lugar no plano${comSugestao(semLugar, sugeridas)}`}
-              aoTocar={() => setLigando(true)} />
-          )}
         </div>
       )}
-      <FolhaDeLigacao aberta={ligando} aoFechar={() => setLigando(false)} />
       {leitura && <FolhaDeRevisao aberta={revisando} aoFechar={() => setRevisando(false)} leitura={leitura} />}
     </section>
   );
@@ -71,12 +61,6 @@ function LinhaDePendencia({ Icone, titulo, detalhe, aoTocar }: {
   );
 }
 
-/** ", 2 com sugestão", ", todas com sugestão"; nada quando o app não reconheceu nenhuma. */
-function comSugestao(semLugar: number, sugeridas: number): string {
-  if (!sugeridas) return "";
-  if (sugeridas < semLugar) return `, ${sugeridas} com sugestão`;
-  return semLugar === 1 ? ", com sugestão" : ", todas com sugestão";
-}
 
 /** "1 pergunta, 2 avisos e o que entrou sozinho"; vazio quando não há nada a revisar. */
 function resumoDoQueChegou({ perguntas, avisos, novos }: LeituraDoBanco): string {

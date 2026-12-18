@@ -225,3 +225,38 @@ export function ligar(
   }
   return mudou ? { ...estado, doBanco: { ...estado.doBanco, ligacoes: [...porConta.values()] } } : estado;
 }
+
+/**
+ * LIGAÇÃO AUTOMÁTICA (decisão do Meykson, 18/12): conta do banco sem ligação não espera
+ * confirmação nem vira card na Home. Se a proposta reconhece um destino único do plano,
+ * liga nele; senão cria a conta/cartão no plano com o nome do banco e liga. O motor de
+ * cálculo não muda: só nasce o cadastro que faltava.
+ */
+export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco, agora: string): EstadoOutliers {
+  let atual = estado;
+  for (const p of proporLigacoes(atual, bruto)) {
+    if (p.confirmada) continue;
+    if (p.para && p.para.tipo !== "ignorar") {
+      atual = ligar(atual, [{ contaDoBanco: p.origem.conta.id, para: p.para }], agora);
+      continue;
+    }
+    const { conta, banco, titular } = p.origem;
+    const base = (banco || conta.nome || "Banco").trim();
+    if (conta.tipo === "cartao") {
+      let nome = base;
+      if (atual.cartoes.some(c => c.nome === nome)) nome = `${base}${conta.final ? ` ··${conta.final}` : titular ? ` ${titular}` : ""}`;
+      if (atual.cartoes.some(c => c.nome === nome)) nome = `${nome} ${conta.id.slice(0, 4)}`;
+      atual = { ...atual, cartoes: [...atual.cartoes, { nome, marca: base, cor: "var(--primary)", ...(conta.limite ? { limite: conta.limite } : {}) }] };
+      atual = ligar(atual, [{ contaDoBanco: conta.id, para: { tipo: "cartao", id: nome } }], agora);
+    } else {
+      const id = `banco-${conta.id}`;
+      const nome = conta.tipo === "investimento" ? `${base} Investimentos` : base;
+      const contas = atual.contas ?? [];
+      if (!contas.some(c => c.id === id)) {
+        atual = { ...atual, contas: [...contas, { id, nome, tipo: conta.tipo === "investimento" ? "investimento" : "corrente", moeda: conta.moeda === "USD" ? "USD" : "BRL", instituicao: base }] };
+      }
+      atual = ligar(atual, [{ contaDoBanco: conta.id, para: { tipo: "conta", id } }], agora);
+    }
+  }
+  return atual;
+}

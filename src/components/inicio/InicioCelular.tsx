@@ -62,8 +62,50 @@ function diaDeHoje(estado: ReturnType<typeof useOutliers>["estado"], mi: number)
 }
 
 /** O provedor do olho mora no MainLayout: esconder aqui esconde no app inteiro. */
+/** Toggle por pessoa conectada: nome real de quem conectou + Todas. */
+function TogglePessoas({ pessoa, aoMudar }: { pessoa: string; aoMudar: (p: string) => void }) {
+  const { doBanco } = useOutliers();
+  const titulares = doBanco?.bruto.titulares ?? [];
+  if (titulares.length === 0) return null;
+  const opcoes = [...titulares.map(t => ({ id: t.id, nome: t.nome.split(/\s+/)[0] })), { id: "todas", nome: "Todas" }];
+  return (
+    <div role="tablist" aria-label="Ver dados de" className="mt-4 flex gap-1 rounded-full border border-border bg-card p-1">
+      {opcoes.map(o => (
+        <button key={o.id} type="button" role="tab" aria-selected={pessoa === o.id}
+          onClick={() => aoMudar(o.id)}
+          className={cn("pressionavel flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-3 txt-corpo font-semibold transition-colors",
+            pessoa === o.id ? "bg-brand-gradient text-primary-foreground shadow-glow-brand" : "text-muted-foreground")}>
+          <span aria-hidden className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold",
+            pessoa === o.id ? "bg-white/25" : "bg-secondary")}>
+            {o.id === "todas" ? "∑" : o.nome.charAt(0).toUpperCase()}
+          </span>
+          <span className="truncate">{o.nome}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Contas/cartões do plano que pertencem à pessoa escolhida (via ligações do banco). */
+function useDaPessoa(pessoa: string) {
+  const { estado, doBanco } = useOutliers();
+  return useMemo(() => {
+    if (pessoa === "todas" || !doBanco) return null;
+    const itens = new Set(doBanco.bruto.itens.filter(i => i.titular_id === pessoa).map(i => i.item_id));
+    const contasBanco = new Set(doBanco.bruto.contas.filter(c => itens.has(c.item_id)).map(c => c.id));
+    const contas = new Set<string>(), cartoes = new Set<string>();
+    for (const l of estado.doBanco?.ligacoes ?? []) {
+      if (!contasBanco.has(l.contaDoBanco)) continue;
+      if (l.para.tipo === "conta") contas.add(l.para.id);
+      if (l.para.tipo === "cartao") cartoes.add(l.para.id);
+    }
+    return { contas, cartoes };
+  }, [pessoa, estado, doBanco]);
+}
+
 export default function InicioCelular() {
   const { estado, mesSel } = useOutliers();
+  const [pessoa, setPessoa] = useState("todas");
   const mi = mesSel;
 
   const fechado = mesFechado(estado, mi);
@@ -76,14 +118,15 @@ export default function InicioCelular() {
 
   return (
     <div className="inicio-celular pb-4" data-testid="inicio-celular">
-      <Dinheiro mi={mi} />
+      <Dinheiro mi={mi} pessoa={pessoa} />
+      <TogglePessoas pessoa={pessoa} aoMudar={setPessoa} />
       {/* Fase 4: o banco a renovar (autorização ou chave do app, 15 dias antes); some sem nada a renovar */}
       <LembreteDasConexoes className="mt-6" />
       {/* Fase 4: o saldo do banco contra o do plano, logo depois do dinheiro; some no modo local */}
       <BlocoDoBanco />
       <Atalhos operavel={operavel} aoExtrato={() => setExtrato(true)} aoFechar={() => setWizard(true)}
         aoClassificar={conferir.length > 0 ? () => setConferindo(true) : undefined} />
-      <Cartoes mi={mi} />
+      <Cartoes mi={mi} pessoa={pessoa} />
       <Budgets mi={mi} />
       <Classificacao itens={conferir} aoConferir={() => setConferindo(true)} />
       {operavel && <ContasAPagar mi={mi} />}
@@ -121,14 +164,20 @@ function LinkDaSecao({ para, children }: { para: string; children: ReactNode }) 
 
 // ---------- o cartão do céu (saudação e dinheiro livre), investimentos e caixinhas ----------
 
-function Dinheiro({ mi }: { mi: number }) {
+function Dinheiro({ mi, pessoa }: { mi: number; pessoa: string }) {
   const { estado } = useOutliers();
+  const daPessoa = useDaPessoa(pessoa);
   const conta = useContaDaNuvem();
   // nome e foto vêm do login Google, nunca do nome dado ao plano no cadastro inicial
   const nome = (conta?.nome ?? "").trim();
   const foto = fotoGuardada() || conta?.foto || null;
   const primeiro = nome.split(/\s+/)[0];
-  const d = useMemo(() => dinheiroNoInicio(estado, mi), [estado, mi]);
+  const bruto = useMemo(() => dinheiroNoInicio(estado, mi), [estado, mi]);
+  const d = daPessoa
+    ? { ...bruto, contas: bruto.contas.filter(c => daPessoa.contas.has(c.conta.id)),
+        disponivel: bruto.contas.filter(c => daPessoa.contas.has(c.conta.id)).reduce((s, c) => s + c.livre, 0),
+        naoClassificado: 0 }
+    : bruto;
   const resto = restoDoSaldo(d.naoClassificado);
   // o sinal vai antes do R$, nunca entre ele e o número
   const negativo = d.disponivel < 0;
@@ -262,8 +311,9 @@ function ExtratoNaGaveta({ aberto, aoMudar }: { aberto: boolean; aoMudar: (v: bo
 
 // ---------- cartões ----------
 
-function Cartoes({ mi }: { mi: number }) {
+function Cartoes({ mi, pessoa }: { mi: number; pessoa: string }) {
   const { estado, doBanco } = useOutliers();
+  const daPessoa = useDaPessoa(pessoa);
   const bruto = doBanco?.bruto;
   const trilho = useRef<HTMLDivElement>(null);
   const [atual, setAtual] = useState(0);
@@ -272,7 +322,7 @@ function Cartoes({ mi }: { mi: number }) {
     const ticks = execucaoDoMes(estado, mi).ticks;
     // o limite é o do banco HOJE, e não o do mês que a régua escolheu
     const vigente = mesVigente(estado);
-    return estado.cartoes.map(c => {
+    return estado.cartoes.filter(c => !daPessoa || daPessoa.cartoes.has(c.nome)).map(c => {
       const tick = ticks[chaveFatura(c.nome)];
       // só a fatura fechada: a aberta o banco não entrega (T23); sem tique, ela vale o total do banco (M5)
       const banco = bruto ? faturaFechadaDoBanco(estado, bruto, c.nome, mi) : undefined;
@@ -284,7 +334,7 @@ function Cartoes({ mi }: { mi: number }) {
         banco,
       };
     });
-  }, [estado, mi, bruto]);
+  }, [estado, mi, bruto, daPessoa]);
 
   if (faturas.length === 0) return null;
 

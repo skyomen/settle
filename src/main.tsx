@@ -25,12 +25,12 @@ iniciarTema();
 registrarServiceWorker();
 
 /*
-  O MODO NUVEM SÓ EXISTE NO BUILD `--mode nuvem` com as duas variáveis (lib/nuvem/modo.ts).
-  O MODE vem escrito por fora de propósito: no build padrão, o da 4599, o Vite troca o
-  MODE por "production", o Rollup apaga este ramo inteiro e o pedaço da nuvem, com o
-  supabase-js, nem é gerado. Sem nuvem, o app abre exatamente como antes.
+  A ENTRADA PRINCIPAL É O GOOGLE (decisão do Meykson, 18/12/2026): com as duas
+  variáveis da nuvem presentes (lib/nuvem/modo.ts), em qualquer modo de build, o
+  app abre na tela de login. Sem elas, abre no modo local, sem tela de onde
+  guardar nem download do plano.
 */
-const RaizDaNuvem = import.meta.env.MODE === "nuvem" && lerModoNuvem(import.meta.env)
+const RaizDaNuvem = lerModoNuvem(import.meta.env)
   ? lazy(() => import("./components/nuvem/RaizDaNuvem"))
   : null;
 
@@ -38,9 +38,9 @@ const RaizDaNuvem = import.meta.env.MODE === "nuvem" && lerModoNuvem(import.meta
   O LINK DE CONEXÃO (Fase 4, desenho §1.5): `?conectar=<token>` abre a página do link ANTES da
   porta, sem login e sem plano, para quem recebeu o link conectar os bancos dela. Query na raiz, e
   não rota própria: o deploy da Vercel é estático e só a raiz responde. Mesma trava do ramo acima,
-  com o MODE escrito por fora: no build padrão o ramo some, e o widget da Pluggy junto.
+  sem as variáveis da nuvem o ramo some, e o widget da Pluggy junto.
 */
-const RaizDoLink = import.meta.env.MODE === "nuvem" && lerModoNuvem(import.meta.env)
+const RaizDoLink = lerModoNuvem(import.meta.env)
   && new URLSearchParams(window.location.search).has("conectar")
   ? lazy(() => import("./components/nuvem/RaizDoLink"))
   : null;
