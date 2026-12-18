@@ -266,8 +266,30 @@ function corDaMarcaBanco(nome: string): string {
   return "var(--bank-conta)";
 }
 
+/** cor genérica/inválida gravada pela ligação automática antiga (não é escolha do dono) */
+function corGenerica(cor: string | undefined): boolean {
+  const c = (cor ?? "").trim().toLowerCase();
+  return !c || c === "var(--primary)" || c === "hsl(var(--primary))" || c === "var(--bank-conta)";
+}
+
 export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco, agora: string): EstadoOutliers {
   let atual = estado;
+  // Cartão já gravado com a cor genérica antiga se cura aqui, SEM depender de fatura
+  // nem de faltar fecha/vence (era o furo: com o ciclo já preenchido, a cura nunca
+  // rodava e o Nubank seguia verde no bloco e preto no ciclo — `var(--primary)` nem
+  // é cor válida sozinho). Cor escolhida pelo dono (hex/outro token) não se toca.
+  if (atual.cartoes.some(c => corGenerica(c.cor))) {
+    let mudou = false;
+    const cartoes = atual.cartoes.map(c => {
+      if (!corGenerica(c.cor)) return c;
+      const daMarca = corDaMarcaBanco(c.marca ?? "");
+      const cor = daMarca !== "var(--bank-conta)" ? daMarca : corDaMarcaBanco(c.nome);
+      if (cor === "var(--bank-conta)" || cor === c.cor) return c;
+      mudou = true;
+      return { ...c, cor };
+    });
+    if (mudou) atual = { ...atual, cartoes };
+  }
   // Ligações já confirmadas com `desde` só-data (a automática antiga) se curam aqui:
   // sem isso o plano segue inválido e o motor recusa cada transação do banco.
   const ligacoes = atual.doBanco?.ligacoes ?? [];
@@ -281,8 +303,10 @@ export function ligarAutomaticamente(estado: EstadoOutliers, bruto: BrutoDoBanco
     if (para?.tipo !== "cartao") continue;
     const vence = Number(f.vencimento.slice(8,10));
     const fecha = f.fechamento ? Number(f.fechamento.slice(8,10)) : undefined;
-    atual = { ...atual, cartoes: atual.cartoes.map(c => c.nome === para.id && (!c.vence || (fecha && !c.fecha))
-      ? { ...c, cor: c.cor === "var(--primary)" ? corDaMarcaBanco(c.marca ?? c.nome) : c.cor, vence: c.vence ?? vence, ...(fecha && !c.fecha ? { fecha } : {}) } : c) };
+    if (atual.cartoes.some(c => c.nome === para.id && (!c.vence || (fecha && !c.fecha)))) {
+      atual = { ...atual, cartoes: atual.cartoes.map(c => c.nome === para.id && (!c.vence || (fecha && !c.fecha))
+        ? { ...c, vence: c.vence ?? vence, ...(fecha && !c.fecha ? { fecha } : {}) } : c) };
+    }
   }
   for (const p of proporLigacoes(atual, bruto)) {
     if (p.confirmada) continue;
