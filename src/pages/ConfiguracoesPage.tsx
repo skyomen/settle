@@ -8,13 +8,11 @@
 
 import { ReactNode, Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle, CheckCircle2, CreditCard, Download, FileJson, FolderCheck, Landmark, Layers, LogOut,
-  LucideIcon, Palette, PlugZap, Plus, RotateCcw, ShieldCheck, Upload, Wallet,
+  AlertTriangle, CheckCircle2, Download, FileJson, FolderCheck, Layers, LogOut,
+  LucideIcon, Palette, PlugZap, RotateCcw, ShieldCheck, Upload, Wallet,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { useOutliers } from "@/contexts/OutliersContext";
 import { IconChip } from "@/components/outliers/primitives";
-import { OpenFinanceLogo } from "@/components/outliers/OpenFinanceLogo";
 import { SeletorTema } from "@/components/outliers/SeletorTema";
 import GerenciadorCategorias from "@/components/outliers/GerenciadorCategorias";
 import { useBackup } from "@/hooks/useBackup";
@@ -27,13 +25,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { AlertaDaCasa, DialogoDaCasa } from "@/components/outliers/DialogoDaCasa";
-import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertaDaCasa } from "@/components/outliers/DialogoDaCasa";
 import { toast } from "@/components/ui/sonner";
 import { baixarArquivo } from "@/lib/csv";
-import { ligacaoValida } from "@/lib/doBanco";
 import { cn } from "@/lib/utils";
-import { textoDeMoeda } from "@/lib/moeda";
 import { LogoOutliers } from "@/components/outliers/LogoOutliers";
 
 
@@ -132,66 +127,6 @@ function SecaoDasConexoes() {
     <div id="cfg-conexoes" className="scroll-mt-24"><Secao titulo="Conexões com os bancos" Icone={PlugZap}>
       <Suspense fallback={null}><ConexoesDaConfig /></Suspense>
     </Secao></div>
-  );
-}
-
-/**
- * CONTAS, UMA COISA SÓ (pedido do Meykson): nada de "contas do plano" x "contas do banco".
- * A lista é a das contas, com as infos que o Pluggy traz (banco, final, saldo) e o estado
- * da ligação; conta manual do plano aparece na mesma lista, marcada como manual.
- */
-function SecaoContas() {
-  const { doBanco, estado } = useOutliers();
-  const bruto = doBanco?.bruto;
-  const doPluggy = (bruto?.contas ?? []).filter(c => c.tipo !== "cartao");
-  const ligadasA = new Map<string, string>();
-  for (const c of doPluggy) {
-    const l = ligacaoValida(estado, c.id);
-    if (l && l.para.tipo !== "ignorar") ligadasA.set(c.id, l.para.tipo === "conta" ? l.para.id : "");
-  }
-  const idsLigados = new Set([...ligadasA.values()].filter(Boolean));
-  const manuais = estado.contas.filter(c => !idsLigados.has(c.id));
-  const saldoDe = (contaId: string) =>
-    [...(bruto?.saldos ?? [])].filter(x => x.conta_id === contaId).sort((a, b) => b.dia.localeCompare(a.dia))[0]?.saldo;
-  const bancoDe = (itemId: string) => bruto?.itens.find(i => i.item_id === itemId)?.banco;
-  if (doPluggy.length === 0 && manuais.length === 0) return null;
-  return (
-    <Secao titulo="Contas" Icone={Landmark}>
-      <ul className="divide-y divide-border/70">
-        {doPluggy.map(c => {
-          const saldo = saldoDe(c.id);
-          return (
-            <li key={c.id} className="flex items-center gap-3 py-2.5 animate-in fade-in slide-in-from-bottom-1 duration-300">
-              <Landmark size={16} className="shrink-0 text-primary" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate txt-corpo font-medium">{c.nome}{c.final ? ` ··${c.final}` : ""}</span>
-                <span className="block txt-secundario text-muted-foreground">
-                  {[bancoDe(c.item_id), c.tipo === "investimento" ? "Investimento" : "Conta",
-                    ""].filter(Boolean).join(" · ")}
-                </span>
-              </span>
-              {saldo !== undefined && <span className="nums txt-corpo font-semibold">{textoDeMoeda(saldo)}</span>}
-            </li>
-          );
-        })}
-        {manuais.map(c => (
-          <li key={c.id} className="flex items-center gap-3 py-2.5">
-            <Wallet size={16} className="shrink-0 text-muted-foreground" aria-hidden />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate txt-corpo font-medium">{c.nome}</span>
-              <span className="block txt-secundario text-muted-foreground">
-                {c.tipo === "investimento" ? "Investimento" : "Conta"} · manual
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {import.meta.env.MODE !== "production" && (
-          <Button asChild size="sm" variant="secondary" className="rounded-full"><Link to="/regras">Regras do banco</Link></Button>
-        )}
-      </div>
-    </Secao>
   );
 }
 
@@ -454,57 +389,6 @@ function ResgateDaPonte() {
   );
 }
 
-const CartoesEmbutidos = lazy(() => import("@/pages/ContasCartoesPage"));
-
-
-/**
- * O BOTÃO ÚNICO DE ADICIONAR (igual ao Settle v2): "Adicionar cartão ou conta" abre a
- * folha com as duas vias — Pluggy (Open Finance) ou manual. Nada além disso para adicionar.
- */
-function BotaoAdicionar() {
-  const [aberta, setAberta] = useState(false);
-  const irPara = (id: string) => {
-    setAberta(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  return (
-    <>
-      <Button className={cn(BOTAO_GRADIENTE, "w-full sm:w-auto")} onClick={() => setAberta(true)}>
-        <Plus size={16} aria-hidden /> Adicionar cartão ou conta
-      </Button>
-      <Dialog open={aberta} onOpenChange={setAberta}>
-        <DialogoDaCasa tamanho="padrao" marca="adicionar">
-          <DialogHeader><DialogTitle>Adicionar cartão ou conta</DialogTitle></DialogHeader>
-          <div className="grid gap-2">
-          <button type="button" onClick={() => irPara("cfg-conexoes")}
-            className="flex items-center gap-3 rounded-2xl hairline px-3.5 py-3 text-left transition-colors hover:bg-secondary/40">
-            <span className="grid h-[50px] w-[66px] shrink-0 place-items-center rounded-2xl bg-white">
-              <OpenFinanceLogo height={22} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block txt-corpo font-semibold">Via Open Finance</span>
-              <span className="block txt-secundario text-muted-foreground">Open Finance · conexão segura, contas e cartões sozinhos</span>
-            </span>
-            <span className="text-xl text-muted-foreground" aria-hidden>›</span>
-          </button>
-          <button type="button" onClick={() => irPara("cfg-cartoes")}
-            className="flex items-center gap-3 rounded-2xl hairline px-3.5 py-3 text-left transition-colors hover:bg-secondary/40">
-            <span className="grid h-[50px] w-[66px] shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
-              <CreditCard size={26} aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block txt-corpo font-semibold">Manual</span>
-              <span className="block txt-secundario text-muted-foreground">Cadastro na mão · nome, limite, fechamento e vencimento</span>
-            </span>
-            <span className="text-xl text-muted-foreground" aria-hidden>›</span>
-          </button>
-          </div>
-        </DialogoDaCasa>
-      </Dialog>
-    </>
-  );
-}
-
 export default function ConfiguracoesPage() {
   const { estado, ehSeed, setConfig, importar, exportar, modoLocal } = useOutliers();
   const { arquivo: arquivoDaCopia } = useBackup();
@@ -587,16 +471,13 @@ export default function ConfiguracoesPage() {
           <LogoOutliers curta alturaClasse="h-8" className="opacity-90" />
         </div>
         <p className="mt-0.5 txt-corpo text-muted-foreground">
-          contas, cartões, tema e categorias
+          conexões, tema e categorias
         </p>
       </div>
 
+      {/* Só Conexões aqui em cima (pedido do Meykson, 18/12): Cartões mora em
+          Acompanhar (/contas-cartoes), não duplicado nas Configurações. */}
       <SecaoDasConexoes />
-      <SecaoContas />
-      <BotaoAdicionar />
-      <div id="cfg-cartoes" className="scroll-mt-24"><Secao titulo="Cartões" Icone={CreditCard}>
-        <Suspense fallback={null}><CartoesEmbutidos embutida /></Suspense>
-      </Secao></div>
       <SecaoPixFamilia />
 
       {ehSeed && (
