@@ -122,7 +122,12 @@ export function EntradaComGoogle({ ocupado, erro, aoEntrar }: {
             sizes="(min-width: 768px) 136px, 104px" alt=""
             className="entrada-icone h-[104px] w-[104px] rounded-[26px] md:h-[136px] md:w-[136px] md:rounded-[34px]" />
         </div>
-        <span className="entrada-nome"><LogoOutliers alturaClasse="h-6 md:h-8" /></span>
+        <span className="entrada-nome flex flex-col items-center gap-2">
+          <LogoOutliers alturaClasse="h-6 md:h-8" />
+          <h1 className="font-display text-[15px] font-medium tracking-[-0.01em] text-muted-foreground md:text-base">
+            Suas contas, resolvidas.
+          </h1>
+        </span>
       </div>
 
       {/* a folha de baixo, a mesma pele da FolhaDoItem (cantos de 28 px, a superfície da
@@ -132,10 +137,7 @@ export function EntradaComGoogle({ ocupado, erro, aoEntrar }: {
           solta só pela sombra: uma borda só do lado do canto redondo é a barra lateral que o
           piso de acabamento proíbe */}
       <div className="entrada-folha rounded-t-[28px] border-t border-border bg-popover px-6 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))] pt-8 md:flex md:min-h-[42dvh] md:flex-col md:justify-center md:px-[max(1.5rem,calc(50%-220px))] lg:w-[520px] lg:shrink-0 lg:rounded-none lg:rounded-l-[32px] lg:border-t-0 lg:px-14 lg:shadow-[-16px_0_48px_-24px_rgb(0_0_0/.22)] lg:py-16 max-lg:bg-[linear-gradient(180deg,hsl(var(--primary)/.05),transparent_180px)] max-lg:shadow-[0_-12px_40px_-16px_rgb(0_0_0/.22)]">
-        <h1 className="entrada-peca font-display text-[32px] font-bold leading-[1.06] tracking-[-0.03em] [text-wrap:balance] md:text-[40px]">
-          Suas contas, resolvidas.
-        </h1>
-        <p className="entrada-peca mt-3 txt-corpo leading-relaxed text-muted-foreground [text-wrap:pretty]">
+        <p className="entrada-peca txt-corpo leading-relaxed text-muted-foreground [text-wrap:pretty]">
           {/* só o que este build cumpre: o plano ainda mora no navegador de cada aparelho, e a
               promessa de abrir igual no celular e no PC volta com o nó que liga o plano à nuvem */}
           Entre com a sua conta Google para abrir o seu plano.
