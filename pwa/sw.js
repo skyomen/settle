@@ -18,14 +18,14 @@ const CASCA = __CASCA__;
 const NOME = `outliers-casca-${VERSAO}`;
 
 self.addEventListener("install", (evento) => {
-  evento.waitUntil(caches.open(NOME).then((cache) => cache.addAll(CASCA)).then(() => self.skipWaiting()));
+  evento.waitUntil(caches.open(NOME).then((cache) => cache.addAll(CASCA)));
 });
 
 self.addEventListener("activate", (evento) => {
   evento.waitUntil(
     caches.keys().then((nomes) => Promise.all(
       nomes.filter((n) => n.startsWith("outliers-casca-") && n !== NOME).map((n) => caches.delete(n)),
-    )).then(() => self.clients.claim()),
+    ),
   );
 });
 

@@ -56,8 +56,9 @@ export class LimiteDeRota extends Component<Props, State> {
     console.error("A rota caiu:", erro, info.componentStack);
     // Versão nova no ar: atualiza sozinho uma vez e volta para a mesma rota.
     const chave = "settle-recarregou-rota";
-    if (!sessionStorage.getItem(chave)) {
-      sessionStorage.setItem(chave, location.pathname);
+    const ultima = Number(sessionStorage.getItem(chave) ?? 0);
+    if (Date.now() - ultima > 60_000) {
+      sessionStorage.setItem(chave, String(Date.now()));
       navigator.serviceWorker?.getRegistration().then(r => r?.update()).finally(() => location.reload());
     }
   }
@@ -81,7 +82,13 @@ export class LimiteDeRota extends Component<Props, State> {
             mudou de endereço. Recarregar resolve, e o seu plano continua salvo.
           </>}
         </p>
-        <Button className="mt-4 rounded-full" onClick={() => window.location.reload()}>
+        <Button className="mt-4 rounded-full" onClick={async () => {
+          sessionStorage.removeItem("settle-recarregou-rota");
+          const registros = await navigator.serviceWorker?.getRegistrations().catch(() => []) ?? [];
+          await Promise.all(registros.map(r => r.unregister()));
+          if ("caches" in window) await Promise.all((await caches.keys()).map(n => caches.delete(n)));
+          window.location.reload();
+        }}>
           <RotateCw size={15} aria-hidden /> Recarregar
         </Button>
       </div>
