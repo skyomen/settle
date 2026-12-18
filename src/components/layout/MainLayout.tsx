@@ -390,7 +390,10 @@ export function MainLayout() {
         )}
         {vencido && <AvisoBackup dias={dias} />}
         <AvisoHorizonteFixo />
-        {celular ? <ReguaCelular /> : <MonthStrip />}
+        {/* A barra de meses só aparece onde o mês filtra o conteúdo (pedido do Meykson):
+            fora de Configurações, Perfil e afins. */}
+        {["/", "/lancamentos", "/fluxo-caixa", "/patrimonio", "/parcelas", "/metas", "/budgets", "/familia"].includes(pathname)
+          && (celular ? <ReguaCelular /> : <MonthStrip />)}
         {/* A TROCA DE ROTA GANHA UM RESPIRO (spec 08/08): 200ms subindo 8px, para o corte
             seco entre telas virar intenção. A `key` do caminho é o que reinicia a
             animação, e aqui remontar é de graça: a rota nova já ia montar de qualquer
