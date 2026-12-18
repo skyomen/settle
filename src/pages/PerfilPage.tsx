@@ -65,7 +65,6 @@ export default function PerfilPage() {
         </div>
         <p className="font-display text-xl font-semibold">{nome}</p>
         {conta?.email && <p className="txt-corpo text-muted-foreground">{conta.email}</p>}
-        <p className="txt-secundario text-muted-foreground">Toque na câmera para usar uma foto da sua galeria.</p>
         {foto && (
           <Button size="sm" variant="ghost" className="rounded-full"
             onClick={() => { try { localStorage.removeItem(CHAVE_FOTO); } catch { /* ok */ } setFoto(null); }}>
@@ -90,13 +89,21 @@ export default function PerfilPage() {
         ))}
       </section>
 
-      <section className="surface flex flex-wrap gap-2 p-4 md:p-5">
-        <Button asChild className="rounded-full"><Link to="/configuracoes"><Settings size={16} aria-hidden /> Configurações</Link></Button>
-        {conta && (
-          <Button variant="secondary" className="rounded-full" onClick={() => void conta.sair()}>
-            <LogOut size={16} aria-hidden /> Sair
-          </Button>
-        )}
+      <section className="surface p-4 md:p-5">
+        <h2 className="mb-1 flex items-center gap-2 font-display text-[15px] font-semibold">
+          <UserRound size={17} className="text-primary" aria-hidden /> Conta
+        </h2>
+        <p className="txt-corpo leading-relaxed text-muted-foreground">
+          {conta?.email ? `Você entrou com o Google como ${conta.email}.` : "Você entrou com o Google."}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button asChild className="rounded-full"><Link to="/configuracoes"><Settings size={16} aria-hidden /> Configurações</Link></Button>
+          {conta && (
+            <Button variant="secondary" className="rounded-full" onClick={() => void conta.sair()}>
+              <LogOut size={16} aria-hidden /> Sair
+            </Button>
+          )}
+        </div>
       </section>
     </div>
   );

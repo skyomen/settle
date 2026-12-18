@@ -9,7 +9,7 @@
 import { ReactNode, Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle, CheckCircle2, CreditCard, Download, FileJson, FolderCheck, Landmark, Layers, LogOut,
-  LucideIcon, Palette, PlugZap, RotateCcw, ShieldCheck, Upload, UserRound, Wallet,
+  LucideIcon, Palette, PlugZap, Plus, RotateCcw, ShieldCheck, Upload, Wallet,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useOutliers } from "@/contexts/OutliersContext";
@@ -27,13 +27,16 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AlertaDaCasa, DialogoDaCasa } from "@/components/outliers/DialogoDaCasa";
+import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import { baixarArquivo } from "@/lib/csv";
-import { useContaDaNuvem } from "@/components/nuvem/sessao";
 import { FolhaDeLigacao } from "@/components/inicio/FolhaDeLigacao";
 import { ligacaoValida } from "@/lib/doBanco";
 import { cn } from "@/lib/utils";
+import { textoDeMoeda } from "@/lib/moeda";
 import { LogoOutliers } from "@/components/outliers/LogoOutliers";
+
+const LOGO_PLUGGY_CFG = "data:image/png;base64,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";
 
 /** CTA da casa: pílula banhada no gradiente da marca. */
 const BOTAO_GRADIENTE =
@@ -82,34 +85,6 @@ function Secao({ titulo, desc, Icone, cor, tamanhoIcone = 30, className, childre
 }
 
 /**
- * A CONTA DO MODO NUVEM (Fase 2): quem entrou e o Sair, o mínimo até a Config de conta do
- * celular ser desenhada (DEC-O-0015). No modo local não existe conta, e a seção nem nasce.
- */
-function SecaoDaConta() {
-  const conta = useContaDaNuvem();
-  const [saindo, setSaindo] = useState(false);
-  if (!conta) return null;
-  const sair = async () => {
-    setSaindo(true);
-    try {
-      await conta.sair();
-    } finally {
-      setSaindo(false);
-    }
-  };
-  return (
-    <Secao titulo="Conta"
-      desc={conta.email ? `Você entrou com o Google como ${conta.email}.` : "Você entrou com o Google."}
-      Icone={UserRound}>
-      <Button size="sm" variant="secondary" className="rounded-full" disabled={saindo} onClick={() => void sair()}>
-        <LogOut size={16} aria-hidden />
-        Sair
-      </Button>
-    </Secao>
-  );
-}
-
-/**
  * AS CONEXÕES COM OS BANCOS (Fase 4, T34): titulares, bancos, o link e o aviso da chave. O miolo
  * vem por `import()` só no MODE "nuvem", como a raiz da nuvem no main.tsx: no build padrão o
  * Rollup apaga o ramo e o pedaço com o texto da conexão nem é gerado.
@@ -120,36 +95,68 @@ function SecaoDasConexoes() {
   const { doBanco } = useOutliers();
   if (!ConexoesDaConfig || !doBanco) return null;
   return (
-    <Secao titulo="Conexões com os bancos" Icone={PlugZap}>
+    <div id="cfg-conexoes" className="scroll-mt-24"><Secao titulo="Conexões com os bancos" Icone={PlugZap}>
       <Suspense fallback={null}><ConexoesDaConfig /></Suspense>
-    </Secao>
+    </Secao></div>
   );
 }
 
 /**
- * AS CONTAS DO BANCO (Fase 4, corte 1): quantas o dono já ligou ao plano e a folha para
- * ligar ou trocar. Só existe com a fonte do banco (a nuvem). É a única entrada da Config para
- * a folha de ligação: a seção de conexões, logo acima, cuida de bancos, titulares e links.
+ * CONTAS, UMA COISA SÓ (pedido do Meykson): nada de "contas do plano" x "contas do banco".
+ * A lista é a das contas, com as infos que o Pluggy traz (banco, final, saldo) e o estado
+ * da ligação; conta manual do plano aparece na mesma lista, marcada como manual.
  */
-function SecaoContasDoBanco() {
+function SecaoContas() {
   const { doBanco, estado } = useOutliers();
   const [ligando, setLigando] = useState(false);
-  if (!doBanco?.bruto) return null;
-  const total = doBanco.bruto.contas.length;
-  // a mesma régua do Início: ignorada e ligação a algo apagado não contam como ligadas
-  const ligadas = doBanco.bruto.contas.filter(c => {
+  const bruto = doBanco?.bruto;
+  const doPluggy = (bruto?.contas ?? []).filter(c => c.tipo !== "cartao");
+  const ligadasA = new Map<string, string>();
+  for (const c of doPluggy) {
     const l = ligacaoValida(estado, c.id);
-    return l && l.para.tipo !== "ignorar";
-  }).length;
+    if (l && l.para.tipo !== "ignorar") ligadasA.set(c.id, l.para.tipo === "conta" ? l.para.id : "");
+  }
+  const idsLigados = new Set([...ligadasA.values()].filter(Boolean));
+  const manuais = estado.contas.filter(c => !idsLigados.has(c.id));
+  const saldoDe = (contaId: string) =>
+    [...(bruto?.saldos ?? [])].filter(x => x.conta_id === contaId).sort((a, b) => b.dia.localeCompare(a.dia))[0]?.saldo;
+  const bancoDe = (itemId: string) => bruto?.itens.find(i => i.item_id === itemId)?.banco;
+  if (doPluggy.length === 0 && manuais.length === 0) return null;
   return (
-    <Secao titulo="Contas do banco" Icone={Landmark}
-      desc={total === 0 ? "Nenhum banco conectado ainda."
-        : `${ligadas} de ${porExtenso(total, "conta ligada", "contas ligadas")} ao plano.`}>
-      <div className="flex flex-wrap gap-2">
-        {total > 0 && (
+    <Secao titulo="Contas" Icone={Landmark} desc="suas contas, com o que o Pluggy traz de cada banco">
+      <ul className="divide-y divide-border/70">
+        {doPluggy.map(c => {
+          const saldo = saldoDe(c.id);
+          return (
+            <li key={c.id} className="flex items-center gap-3 py-2.5 animate-in fade-in slide-in-from-bottom-1 duration-300">
+              <Landmark size={16} className="shrink-0 text-primary" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate txt-corpo font-medium">{c.nome}{c.final ? ` ··${c.final}` : ""}</span>
+                <span className="block txt-secundario text-muted-foreground">
+                  {[bancoDe(c.item_id), c.tipo === "investimento" ? "Investimento" : "Conta",
+                    ligadasA.has(c.id) ? "ligada ao plano" : "ainda não ligada"].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              {saldo !== undefined && <span className="nums txt-corpo font-semibold">{textoDeMoeda(saldo)}</span>}
+            </li>
+          );
+        })}
+        {manuais.map(c => (
+          <li key={c.id} className="flex items-center gap-3 py-2.5">
+            <Wallet size={16} className="shrink-0 text-muted-foreground" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate txt-corpo font-medium">{c.nome}</span>
+              <span className="block txt-secundario text-muted-foreground">
+                {c.tipo === "investimento" ? "Investimento" : "Conta"} · manual
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {doPluggy.length > 0 && (
           <Button size="sm" variant="secondary" className="rounded-full" onClick={() => setLigando(true)}>Ligar contas</Button>
         )}
-        {/* a tela de regras não existe no build padrão (App.tsx): o link sai junto */}
         {import.meta.env.MODE !== "production" && (
           <Button asChild size="sm" variant="secondary" className="rounded-full"><Link to="/regras">Regras do banco</Link></Button>
         )}
@@ -420,22 +427,52 @@ function ResgateDaPonte() {
 
 const CartoesEmbutidos = lazy(() => import("@/pages/ContasCartoesPage"));
 
-/** As contas do plano, separadas dos cartões: o Pluggy alimenta, aqui só se confere. */
-function SecaoContasDoPlano() {
-  const { estado } = useOutliers();
-  if (estado.contas.length === 0) return null;
+
+/**
+ * O BOTÃO ÚNICO DE ADICIONAR (igual ao Settle v2): "Adicionar cartão ou conta" abre a
+ * folha com as duas vias — Pluggy (Open Finance) ou manual. Nada além disso para adicionar.
+ */
+function BotaoAdicionar() {
+  const [aberta, setAberta] = useState(false);
+  const irPara = (id: string) => {
+    setAberta(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   return (
-    <Secao titulo="Contas" desc="as contas ligadas ao seu plano" Icone={Wallet}>
-      <ul className="divide-y divide-border/70">
-        {estado.contas.map(c => (
-          <li key={c.id} className="flex items-center gap-3 py-2.5">
-            <Landmark size={16} className="shrink-0 text-primary" aria-hidden />
-            <span className="min-w-0 flex-1 truncate txt-corpo font-medium">{c.nome}</span>
-            <span className="txt-secundario text-muted-foreground">{c.tipo === "investimento" ? "Investimento" : "Conta"}</span>
-          </li>
-        ))}
-      </ul>
-    </Secao>
+    <>
+      <Button className={cn(BOTAO_GRADIENTE, "w-full sm:w-auto")} onClick={() => setAberta(true)}>
+        <Plus size={16} aria-hidden /> Adicionar cartão ou conta
+      </Button>
+      <Dialog open={aberta} onOpenChange={setAberta}>
+        <DialogoDaCasa tamanho="padrao" marca="adicionar">
+          <DialogHeader><DialogTitle>Adicionar cartão ou conta</DialogTitle></DialogHeader>
+          <div className="grid gap-2">
+          <button type="button" onClick={() => irPara("cfg-conexoes")}
+            className="flex items-center gap-3 rounded-2xl hairline px-3.5 py-3 text-left transition-colors hover:bg-secondary/40">
+            <span className="grid h-[50px] w-[66px] shrink-0 place-items-center rounded-2xl bg-white">
+              <img src={LOGO_PLUGGY_CFG} alt="Pluggy" className="h-auto w-[54px]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block txt-corpo font-semibold">Via Open Finance</span>
+              <span className="block txt-secundario text-muted-foreground">Pluggy · conexão segura, contas e cartões sozinhos</span>
+            </span>
+            <span className="text-xl text-muted-foreground" aria-hidden>›</span>
+          </button>
+          <button type="button" onClick={() => irPara("cfg-cartoes")}
+            className="flex items-center gap-3 rounded-2xl hairline px-3.5 py-3 text-left transition-colors hover:bg-secondary/40">
+            <span className="grid h-[50px] w-[66px] shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
+              <CreditCard size={26} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block txt-corpo font-semibold">Manual</span>
+              <span className="block txt-secundario text-muted-foreground">Cadastro na mão · nome, limite, fechamento e vencimento</span>
+            </span>
+            <span className="text-xl text-muted-foreground" aria-hidden>›</span>
+          </button>
+          </div>
+        </DialogoDaCasa>
+      </Dialog>
+    </>
   );
 }
 
@@ -535,10 +572,6 @@ export default function ConfiguracoesPage() {
     leitor.readAsText(arquivo);
   };
 
-  const baixarJSON = () => {
-    baixarArquivo("dados-outliers.json", exportar(), "application/json");
-    toast.success("dados-outliers.json baixado");
-  };
 
 
   return (
@@ -553,13 +586,12 @@ export default function ConfiguracoesPage() {
         </p>
       </div>
 
-      <SecaoDaConta />
       <SecaoDasConexoes />
-      <SecaoContasDoBanco />
-      <SecaoContasDoPlano />
-      <Secao titulo="Cartões" desc="faturas, limites e ciclos dos seus cartões" Icone={CreditCard}>
+      <SecaoContas />
+      <BotaoAdicionar />
+      <div id="cfg-cartoes" className="scroll-mt-24"><Secao titulo="Cartões" desc="faturas, limites e ciclos dos seus cartões" Icone={CreditCard}>
         <Suspense fallback={null}><CartoesEmbutidos embutida /></Suspense>
-      </Secao>
+      </Secao></div>
 
       {ehSeed && (
         <div className="flex items-start gap-2.5 surface px-4 py-3 txt-corpo leading-relaxed">
@@ -579,65 +611,17 @@ export default function ConfiguracoesPage() {
           esquerda. Agora os quatro são IRMÃOS na mesma grade: mesma largura por serem
           colunas iguais, e mesma altura por linha porque o grid estica os irmãos. */}
       <div className="grid gap-3 lg:grid-cols-2">
-        <Secao
-          titulo="Importar e exportar"
-          desc="o plano inteiro cabe num arquivo, e ele é seu: leve para outro computador, guarde onde quiser"
-          Icone={FileJson}
-          className="self-start"
-        >
-          <div className="flex flex-wrap gap-2">
-            <input
-              ref={inputArquivo}
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={(e) => {
-                const arquivo = e.target.files?.[0];
-                if (arquivo) lerArquivo(arquivo);
-                e.target.value = "";
-              }}
-            />
-            <Button size="sm" className={BOTAO_GRADIENTE} onClick={() => inputArquivo.current?.click()}>
-              <Upload size={16} aria-hidden />
-              Importar
-            </Button>
-            <Button size="sm" variant="secondary" className="rounded-full" onClick={baixarJSON}>
-              <Download size={16} aria-hidden />
-              Exportar
-            </Button>
-          </div>
-
+        <Secao titulo="Importar JSON" desc="traga o arquivo que você já usava: o app passa a considerar os valores dele" Icone={FileJson} className="self-start">
+          <input ref={inputArquivo} type="file" accept=".json,application/json" className="hidden"
+            onChange={(e) => { const a = e.target.files?.[0]; if (a) lerArquivo(a); e.target.value = ""; }} />
+          <Button size="sm" className={BOTAO_GRADIENTE} onClick={() => inputArquivo.current?.click()}>
+            <Upload size={16} aria-hidden /> Importar JSON
+          </Button>
           {status && (
-            <div
-              className="mt-3 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 txt-corpo leading-relaxed"
-              style={{
-                background: status.ok ? "hsl(var(--positive) / .10)" : "hsl(var(--negative) / .10)",
-                borderColor: status.ok ? "hsl(var(--positive) / .40)" : "hsl(var(--negative) / .40)",
-              }}
-              role="status"
-            >
-              {status.ok
-                ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-positive" aria-hidden />
-                : <AlertTriangle size={16} className="mt-0.5 shrink-0 text-negative" aria-hidden />}
-              <span className={status.ok ? "text-muted-foreground" : "text-foreground"}>{status.msg}</span>
-            </div>
+            <p role="status" className={cn("mt-3 txt-corpo leading-relaxed", status.ok ? "text-muted-foreground" : "text-destructive")}>
+              {status.msg}
+            </p>
           )}
-
-          <p className="mt-3 txt-corpo leading-relaxed text-muted-foreground">
-            Importar <b className="text-foreground">substitui</b> todo o plano atual. Antes de trocar, vale exportar
-            o que está aqui: é o seu backup.
-          </p>
-
-          {/* O "FORMATO ESPERADO DO ARQUIVO" SAIU (spec 08/08), e por dois motivos. O
-              primeiro é que ninguém escreve esse JSON à mão: o arquivo nasce do próprio
-              Exportar, e o caminho de quem está começando é o onboarding. O segundo é que
-              o exemplo já estava mentindo: ele mostrava `saldoInicial` no config como se
-              fosse ali que se declara o caixa, e desde a mudança do onboarding esse número
-              nasce numa CONTA, no Patrimônio. Documentação que ensina o obsoleto é pior
-              que documentação nenhuma. */}
-
-          {/* na nuvem o plano se salva lá, com histórico: cópia em arquivo não tem papel (14/12) */}
-          {modoLocal && <BlocoBackup />}
         </Secao>
 
           <Secao
