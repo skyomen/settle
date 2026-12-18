@@ -5,6 +5,7 @@ import { useContaDaNuvem } from "@/components/nuvem/sessao";
 import { useOutliers } from "@/contexts/OutliersContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { LogoOutliers } from "@/components/outliers/LogoOutliers";
 
 const CHAVE_FOTO = "settle-foto-perfil";
 const PERGUNTAS = [
@@ -46,7 +47,10 @@ export default function PerfilPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="font-display text-2xl font-bold tracking-tight md:text-[26px]">Perfil</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold tracking-tight md:text-[26px]">Perfil</h1>
+        <LogoOutliers curta alturaClasse="h-8" className="opacity-90" />
+      </div>
       <section className="surface flex flex-col items-center gap-2 p-6 text-center">
         <div className="relative">
           {exibida

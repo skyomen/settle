@@ -33,6 +33,7 @@ import { useContaDaNuvem } from "@/components/nuvem/sessao";
 import { FolhaDeLigacao } from "@/components/inicio/FolhaDeLigacao";
 import { ligacaoValida } from "@/lib/doBanco";
 import { cn } from "@/lib/utils";
+import { LogoOutliers } from "@/components/outliers/LogoOutliers";
 
 /** CTA da casa: pílula banhada no gradiente da marca. */
 const BOTAO_GRADIENTE =
@@ -543,7 +544,10 @@ export default function ConfiguracoesPage() {
   return (
     <div className="space-y-4">
       <div className="mb-4">
-        <h1 className="font-display text-2xl font-bold tracking-tight md:text-[26px]">Configurações</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="font-display text-2xl font-bold tracking-tight md:text-[26px]">Configurações</h1>
+          <LogoOutliers curta alturaClasse="h-8" className="opacity-90" />
+        </div>
         <p className="mt-0.5 txt-corpo text-muted-foreground">
           o arquivo do seu plano, a cara do app e as palavras que você usa para organizar tudo
         </p>
