@@ -108,8 +108,8 @@ export default function ConexoesDaConfig() {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2.5">
-            <p className="text-sm font-semibold text-muted-foreground">Conexões Open Finance</p>
-            <p className="font-display text-[21px] font-extrabold leading-none nums">
+            <p className="min-w-0 flex-1 text-sm font-semibold text-muted-foreground">Conexões Open Finance</p>
+            <p className="shrink-0 whitespace-nowrap font-display text-[21px] font-extrabold leading-none nums">
               {Math.min(bruto.itens.length, TETO_DE_BANCOS)} de {TETO_DE_BANCOS}
             </p>
           </div>

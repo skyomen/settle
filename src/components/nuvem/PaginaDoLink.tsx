@@ -115,8 +115,9 @@ export function PaginaDoLink({ servico, link }: { servico: ServicoDoLink; link: 
       registrou();
     } catch (e) {
       if (!(e instanceof ItemRecusado)) throw e;
-      // recusado não volta a ser pedido: sai da aba sem afirmar nada, e o webhook segue como a outra via
-      anotar({ pendente: undefined });
+      // 403 sai da aba sem afirmar nada; 404 é o item ainda não visível antes de autorizar e o
+      // pendente fica, para a volta do OAuth registrar (o webhook segue como a outra via)
+      if (e.definitivo) anotar({ pendente: undefined });
     }
     // com o widget aberto, ele segue; no tentar de novo, a página volta para o "pronto"
     setEtapa((e) => (e.tipo === "widget" ? e : { tipo: "pronta" }));

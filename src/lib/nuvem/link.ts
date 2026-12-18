@@ -36,9 +36,15 @@ export class SessaoVencida extends Error {
   constructor() { super("A sessão deste link acabou."); }
 }
 
-/** a função recusou o item (inexistente ou de outro titular): tentar de novo com ele não muda nada */
+/**
+ * A função recusou o item. 403 (de outro titular) é definitivo. 404 (a Pluggy ainda não vê o
+ * item) NÃO é: no Meu Pluggy o item aparece no widget antes da autorização e a função responde
+ * 404 nesse meio (visto em 2026-12-18: 404 às 08:00, tela de autorizar às 08:01) — depois de
+ * autorizar, o mesmo item passa a existir para ela. Quem chama guarda o pendente e tenta de novo.
+ */
 export class ItemRecusado extends Error {
-  constructor() { super("A função recusou este item."); }
+  constructor(readonly status: number) { super("A função recusou este item."); }
+  get definitivo() { return this.status === 403; }
 }
 
 const FALHA = "Não deu para falar com o Settle agora.";
@@ -83,7 +89,7 @@ export function criarServicoDoLink({ url, chave }: ConfigDaNuvem, buscar: typeof
     const resposta = await postar(corpo);
     if (resposta.status === 401) throw new SessaoVencida();
     // com a sessão, a T31 só responde 403 e 404 sobre o item (item-de-outro-titular, item-inexistente)
-    if (resposta.status === 403 || resposta.status === 404) throw new ItemRecusado();
+    if (resposta.status === 403 || resposta.status === 404) throw new ItemRecusado(resposta.status);
     const r = await lerResposta(resposta);
     if ("recusa" in r) throw new SessaoVencida();
     return r.corpo;

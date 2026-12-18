@@ -193,8 +193,9 @@ export function criarServicoDeConexoes(
       return { connectToken: token, ...(typeof conector === "number" ? { conectorId: conector } : {}) };
     },
     async registrarItem(titular, itemId) {
-      // o 403 e o 404 do registro falam do item (de outro titular, inexistente): repetir não muda
-      await pedir(funcao, { acao: "registrar", titular, itemId }, s => (s === 403 || s === 404 ? new ItemRecusado() : undefined));
+      // o 403 e o 404 do registro falam do item: 403 é definitivo, 404 pode ser só o item ainda
+      // não visível antes da autorização (ver ItemRecusado) e quem chama tenta de novo na volta
+      await pedir(funcao, { acao: "registrar", titular, itemId }, s => (s === 403 || s === 404 ? new ItemRecusado(s) : undefined));
     },
     async gerarLink(titular) {
       const corpo = await pedir(`${url}/rest/v1/rpc/criar_link_conexao`, { titular });

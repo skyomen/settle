@@ -40,8 +40,8 @@ export interface WidgetAberto { conexao: Conexao; titular: string; atualizar?: s
 /**
  * O CAMINHO DO WIDGET NO MODO (a): pede o connect token, abre, registra o item que volta e relê o
  * banco. O item é registrado cedo, no primeiro evento que o traz (no celular o onSuccess pode
- * nunca vir), calado; o do onSuccess fala se cair. Recusado (de outro titular, inexistente) sai
- * sem afirmar nada: o webhook segue como a outra via.
+ * nunca vir), calado; o do onSuccess fala se cair. Recusa definitiva (403, de outro titular) sai
+ * sem afirmar nada; 404 guarda o pendente para a volta tentar de novo. O webhook é a outra via.
  */
 export function useConectarBanco() {
   const servico = useContext(ContextoDasConexoes);
@@ -88,7 +88,9 @@ export function useConectarBanco() {
       toast.success(CONECTOU);
       void atualizar?.();
     }, (e) => {
-      if (e instanceof ItemRecusado) esquecerPendente();
+      // 403 apaga; 404 é o item ainda não visível antes de autorizar: o pendente fica guardado
+      // para a volta do OAuth tentar de novo, senão a autorização se perde (2026-12-18)
+      if (e instanceof ItemRecusado && e.definitivo) esquecerPendente();
       else if (!calado) setErro({ texto: NAO_GUARDOU, chave: titular, repetir: () => tentar(titular, itemId, false) });
     });
   }, [servico, atualizar]);
@@ -186,8 +188,13 @@ export function useVoltaDoOAuth() {
     };
     // a função já confirmou este banco antes de o OAuth levar a aba: é a prova, não precisa outra
     if (pendente.registrado) return pronto();
-    const tentar = () => servico.registrarItem(titular, itemId).then(pronto, (e) => {
-      if (e instanceof ItemRecusado) return esquecerPendente();
+    // na volta o item pode levar segundos para ficar visível à função (404): tenta algumas
+    // vezes antes de desistir, e o pendente só sai no sucesso ou numa recusa definitiva (403)
+    const tentar = (vez = 0): Promise<void> => servico.registrarItem(titular, itemId).then(pronto, (e) => {
+      if (e instanceof ItemRecusado && e.definitivo) return esquecerPendente();
+      if (e instanceof ItemRecusado && vez < 5) {
+        return new Promise<void>((resolve) => setTimeout(() => resolve(tentar(vez + 1)), 3000));
+      }
       toast.error(NAO_GUARDOU, { action: { label: "Tentar de novo", onClick: () => void tentar() }, duration: Infinity });
     });
     void tentar();
